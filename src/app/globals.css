@@ -1,26 +1,718 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/*  Blade-Edge Editorial design tokens                                 */
+/*  Dark is the primary theme; light is the "warm paper" alternative.  */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #fff9fa;
+  --foreground: #1a0e14;
+
+  --surface: #ffffff;
+  --surface-raised: #ffe6ec;
+  --card: #ffffff;
+  --card-foreground: #1a0e14;
+
+  --muted: #fff1f5;
+  --muted-foreground: #5e3e4b;
+
+  --border: #f2c6d2;
+  --outline: #f2c6d2;
+  --ring: #9e2b61;
+
+  --primary: #ffc5d3;
+  --primary-hover: #ffb0c3;
+  --on-primary: #1a0e14;
+
+  --steel: #9e2b61;
+  --on-steel: #ffffff;
+
+  --success: #12805a;
+  --on-success: #ffffff;
+  --warning: #a66a00;
+  --on-warning: #ffffff;
+  --danger: #c2162a;
+  --on-danger: #ffffff;
+  --info: #1f5fd1;
+  --on-info: #ffffff;
+
+  --glow: rgba(255, 197, 211, 0.42);
+  --grid-line: rgba(158, 43, 97, 0.09);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hover-wash: rgba(158, 43, 97, 0.06);
+
+  --fx-tint-a: rgba(255, 176, 200, 0.5);
+  --fx-tint-b: rgba(255, 197, 211, 0.42);
+  --fx-tint-c: rgba(168, 196, 255, 0.24);
+  --fx-opacity: 0.42;
+  --fx-noise-opacity: 0.055;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b080d;
+  --foreground: #faf5f7;
+
+  --surface: #140f17;
+  --surface-raised: #22161e;
+  --card: #140f17;
+  --card-foreground: #faf5f7;
+
+  --muted: #1a121b;
+  --muted-foreground: #c9b2bc;
+
+  --border: #3d2935;
+  --outline: #3d2935;
+  --ring: #ffc5d3;
+
+  --primary: #ffc5d3;
+  --primary-hover: #ffd6e0;
+  --on-primary: #0b080d;
+
+  --steel: #ffc5d3;
+  --on-steel: #0b080d;
+
+  --success: #3ddc97;
+  --on-success: #0b080d;
+  --warning: #ffc247;
+  --on-warning: #0b080d;
+  --danger: #ff4d5e;
+  --on-danger: #0b080d;
+  --info: #6ea8ff;
+  --on-info: #0b080d;
+
+  --glow: rgba(255, 197, 211, 0.14);
+  --grid-line: rgba(255, 197, 211, 0.08);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --hover-wash: rgba(255, 197, 211, 0.06);
+
+  --fx-tint-a: rgba(255, 197, 211, 0.2);
+  --fx-tint-b: rgba(146, 96, 196, 0.18);
+  --fx-tint-c: rgba(110, 168, 255, 0.12);
+  --fx-opacity: 0.75;
+  --fx-noise-opacity: 0.035;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+  --color-outline: var(--outline);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+
+  --color-steel: var(--steel);
+  --color-on-steel: var(--on-steel);
+
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-info: var(--info);
+  --color-on-info: var(--on-info);
+
+  --color-accent: var(--steel);
+  --color-accent-foreground: var(--on-steel);
+
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-be-vietnam-pro), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    background-image: radial-gradient(
+      1100px 560px at 50% -12%,
+      var(--glow),
+      transparent 68%
+    );
+    background-attachment: fixed;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    isolation: isolate;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Native controls follow the palette in both themes. */
+  select {
+    color: var(--foreground);
+  }
+
+  select option {
+    background-color: var(--surface);
+    color: var(--foreground);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------ */
+/*  Reusable presentation primitives                                   */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .site-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .blueprint-grid {
+    background-image: linear-gradient(
+        to right,
+        var(--grid-line) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center top;
+  }
+
+  .section-rule {
+    border-bottom: 1px solid var(--outline);
+  }
+
+  .display-hero {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .display-page {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .display-section {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+
+  .mono-spec {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Soft tonal card with a machined hairline. */
+  .shell-card {
+    background-color: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 12px;
+    box-shadow: var(--card-highlight);
+  }
+
+  .shell-panel {
+    background-color: var(--surface-raised);
+    border: 1px solid var(--outline);
+    border-radius: 12px;
+  }
+
+  .lift-card {
+    transition:
+      transform 150ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .lift-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--steel);
+  }
+
+  /* Native select styled to match the input primitive. */
+  .select-field {
+    display: flex;
+    height: 2.75rem;
+    width: 100%;
+    appearance: none;
+    align-items: center;
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+    background-color: var(--surface-raised);
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+      linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+    background-position: calc(100% - 1.05rem) 1.25rem,
+      calc(100% - 0.75rem) 1.25rem;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-inline: 0.875rem 2rem;
+    font-size: 0.875rem;
+    color: var(--foreground);
+    transition: border-color 120ms ease-out;
+  }
+
+  .select-field:hover {
+    border-color: var(--steel);
+  }
+
+  .select-field:focus-visible {
+    border-color: var(--steel);
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    background-color: var(--surface-raised);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ambient background, page transitions and motion                    */
+/* ------------------------------------------------------------------ */
+
+/* Fixed decorative stack, painted above the canvas but below content. */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-grid {
+  position: absolute;
+  inset: -1px;
+  background-image: linear-gradient(
+      to right,
+      var(--grid-line) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 62% at 50% 0%,
+    #000 26%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 62% at 50% 0%,
+    #000 26%,
+    transparent 80%
+  );
+  opacity: 0.6;
+}
+
+.dark .fx-grid {
+  opacity: 1;
+}
+
+.fx-aurora {
+  position: absolute;
+  border-radius: 999px;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--fx-tint-a),
+    transparent 68%
+  );
+  filter: blur(44px);
+  opacity: var(--fx-opacity);
+}
+
+.fx-aurora-a {
+  top: -36vmax;
+  left: -18vmax;
+  width: 76vmax;
+  height: 76vmax;
+  animation: fx-drift-a 38s ease-in-out infinite alternate;
+}
+
+.fx-aurora-b {
+  top: 6%;
+  right: -36vmax;
+  width: 58vmax;
+  height: 58vmax;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--fx-tint-b),
+    transparent 66%
+  );
+  animation: fx-drift-b 46s ease-in-out infinite alternate;
+}
+
+.fx-aurora-c {
+  bottom: -42vmax;
+  left: 18%;
+  width: 66vmax;
+  height: 66vmax;
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    var(--fx-tint-c),
+    transparent 70%
+  );
+  animation: fx-drift-c 54s ease-in-out infinite alternate;
+}
+
+/* Grain overlay disabled: mix-blend-mode over a fixed full-viewport layer
+   was a recurring source of scroll jank. */
+
+@keyframes fx-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 5vh, 0) scale(1.14);
+  }
+}
+
+@keyframes fx-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(-7vw, -4vh, 0) scale(0.94);
+  }
+}
+
+@keyframes fx-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(4vw, -6vh, 0) scale(1.1);
+  }
+}
+
+/* Reading progress rail; driven by CSS scroll timelines where supported. */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 50;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background-image: linear-gradient(
+    90deg,
+    var(--steel),
+    var(--primary) 55%,
+    var(--info)
+  );
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Route-level entrance, remounted by app/[locale]/template.tsx. */
+.page-enter {
+  animation: page-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staggered hero entrance: set --rise-delay on each child. */
+.rise {
+  animation: rise-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Slow hue sweep across display headings. */
+.title-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--foreground) 8%,
+    var(--foreground) 32%,
+    var(--steel) 46%,
+    var(--steel) 54%,
+    var(--foreground) 68%,
+    var(--foreground) 92%
+  );
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.float-slow {
+  animation: float-slow 7.5s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, -7px, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+/* Hover glow on cards (the lift itself lives in .lift-card). */
+.lift-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.lift-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(
+    70% 62% at 50% 0%,
+    var(--glow),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  pointer-events: none;
+}
+
+.lift-card:hover::after {
+  opacity: 0.85;
+}
+
+/* Navbar mark spin-up. */
+.logo-mark {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease-out;
+}
+
+.group:hover .logo-mark {
+  transform: rotate(-10deg) scale(1.06);
+}
+
+/* Mobile menu drop-in. */
+.menu-enter {
+  animation: menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Bottom tab active icon pop. */
+.tab-active > svg {
+  animation: tab-pop 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tab-pop {
+  from {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Cards fade up as they scroll into view (progressive enhancement). */
+@supports (animation-timeline: view()) {
+  .scroll-fade > * {
+    animation: scroll-fade-in linear both;
+    animation-timeline: view();
+    animation-range: entry 4% entry 52%;
+  }
+}
+
+@keyframes scroll-fade-in {
+  from {
+    opacity: 0.12;
+    transform: translate3d(0, 22px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Touch devices skip hover-only transforms. */
+@media (hover: none) {
+  .lift-card:hover {
+    transform: none;
+  }
+
+  .lift-card:hover::after {
+    opacity: 0;
+  }
+
+  .group:hover .logo-mark {
+    transform: none;
+  }
+}
+
+.glass-panel {
+  background-color: color-mix(in oklab, var(--surface) 80%, transparent);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Lighter ambient stack on small screens. */
+@media (max-width: 640px) {
+  .fx-aurora {
+    filter: blur(40px);
+    opacity: calc(var(--fx-opacity) * 0.7);
+  }
+
+  .fx-aurora-c {
+    display: none;
+  }
+
+  .fx-grid {
+    background-size: 36px 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lift-card:hover {
+    transform: none;
+  }
+
+  .fx-aurora,
+  .float-slow,
+  .title-shimmer,
+  .rise,
+  .page-enter,
+  .menu-enter,
+  .tab-active > svg {
+    animation: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
+  }
+
+  .scroll-fade > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
 }
