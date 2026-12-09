@@ -3,6 +3,10 @@ import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import {
+  getImageSrc,
+  isGoogleFormsImageUrl,
+} from "@/lib/images/url";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowRight,
@@ -373,12 +377,13 @@ export default async function LandingPage({
                   <div className="relative aspect-[4/5] w-full bg-surface-raised">
                     {item.image_url ? (
                       <Image
-                        src={item.image_url}
+                        src={getImageSrc(item.image_url)}
                         alt={item.name}
                         fill
                         sizes="(max-width: 640px) 74vw, (max-width: 1024px) 50vw, 20vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         loading="lazy"
+                        unoptimized={isGoogleFormsImageUrl(item.image_url)}
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-muted-foreground">

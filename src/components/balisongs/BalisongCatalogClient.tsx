@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import {
+  getImageSrc,
+  isGoogleFormsImageUrl,
+} from "@/lib/images/url";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
@@ -223,12 +227,13 @@ export function BalisongCatalogClient({
                 <div className="relative aspect-[4/3] w-full bg-surface-raised">
                   {item.primary_image_url ? (
                     <Image
-                      src={item.primary_image_url}
+                      src={getImageSrc(item.primary_image_url)}
                       alt={item.name}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover"
                       loading="lazy"
+                      unoptimized={isGoogleFormsImageUrl(item.primary_image_url)}
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-xs text-muted-foreground">

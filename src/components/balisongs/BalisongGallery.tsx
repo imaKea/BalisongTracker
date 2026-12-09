@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import {
+  getImageSrc,
+  isGoogleFormsImageUrl,
+} from "@/lib/images/url";
 
 export interface GalleryImage {
   id: string;
@@ -31,12 +35,13 @@ export function BalisongGallery({
     <div className="space-y-3">
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-outline bg-surface-raised">
         <Image
-          src={current.url}
+          src={getImageSrc(current.url)}
           alt={alt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
           className="object-cover"
           loading="lazy"
+          unoptimized={isGoogleFormsImageUrl(current.url)}
         />
       </div>
 
@@ -54,12 +59,13 @@ export function BalisongGallery({
               }`}
             >
               <Image
-                src={img.url}
+                src={getImageSrc(img.url)}
                 alt={`${alt} ${idx + 1}`}
                 fill
                 sizes="80px"
                 className="object-cover"
                 loading="lazy"
+                unoptimized={isGoogleFormsImageUrl(img.url)}
               />
             </button>
           ))}
