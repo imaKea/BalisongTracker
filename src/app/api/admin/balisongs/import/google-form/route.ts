@@ -7,6 +7,50 @@ type FormQuestion = {
   imageUrl: string | null;
 };
 
+type ParsedProduct = {
+  name: string;
+  brandName: string | null;
+  approxPrice: number | null;
+  currency: string;
+};
+
+function parseProduct(rawTitle: string): ParsedProduct {
+  const title = String(rawTitle ?? "").trim();
+  let core = title;
+  let approxPrice: number | null = null;
+  let currency = "VND";
+
+  // "CYGNUS hãng apocalypse - 1028k" -> price 1028000 VND
+  const priceMatch = core.match(
+    /[-–]\s*([0-9][0-9.,]*)\s*(k|tr|m|usd|\$)?\s*$/i,
+  );
+  if (priceMatch) {
+    core = core.slice(0, priceMatch.index).trim();
+    const n = Number(priceMatch[1].replace(/\./g, "").replace(/,/g, ""));
+    if (Number.isFinite(n)) {
+      const suffix = (priceMatch[2] ?? "k").toLowerCase();
+      if (suffix === "tr" || suffix === "m") {
+        approxPrice = n * 1_000_000;
+      } else if (suffix === "usd" || suffix === "$") {
+        approxPrice = n;
+        currency = "USD";
+      } else {
+        approxPrice = n * 1000;
+      }
+    }
+  }
+
+  let name = core;
+  let brandName: string | null = null;
+  const brandMatch = core.match(/^([\s\S]*?)\s+h[aã]ng\s+([\s\S]+)$/i);
+  if (brandMatch) {
+    name = brandMatch[1].replace(/[-–\s]+$/, "").trim();
+    brandName = brandMatch[2].trim();
+  }
+
+  return { name: name || core, brandName, approxPrice, currency };
+}
+
 function extractFormId(input: string): string | null {
   const trimmed = input.trim();
   // raw id
@@ -73,10 +117,14 @@ function parseQuestions(html: string): { title: string; questions: FormQuestion[
   walkQuestions(data, rawQuestions);
 
   const allImageUrls = extractAllFormImageUrls(html);
+  const imagePositions = allImageUrls
+    .map((url) => ({ url, idx: html.indexOf(url) }))
+    .filter((p) => p.idx >= 0)
+    .sort((a, b) => a.idx - b.idx);
 
   const seen = new Set<number>();
   const questions: FormQuestion[] = [];
-  let imgIndex = 0;
+  let lastImageIdx = -1;
   for (const q of rawQuestions) {
     const qTitle = String(q[1] ?? "").trim();
     const entryBlock = (q[4] as unknown[])[0] as unknown[];
@@ -84,40 +132,20 @@ function parseQuestions(html: string): { title: string; questions: FormQuestion[
     if (!qTitle || !Number.isFinite(entryId) || seen.has(entryId)) continue;
     seen.add(entryId);
 
-    let imageUrl = extractImageUrl(q);
-    // FB data often contains blob id but not the rt URL; pair by order when counts align
-    if (!imageUrl) {
-      const hasImageBlob = JSON.stringify(q[9] ?? null).includes("IMAGE");
-      if (hasImageBlob && imgIndex < allImageUrls.length) {
-        imageUrl = allImageUrls[imgIndex];
-      }
-    } else if (imageUrl.includes("forms-images-rt")) {
-      // keep
-    }
-    // advance index when this question carries an image slot
-    const hasImageSlot =
-      Array.isArray(q[9]) || JSON.stringify(q).includes("s-blob-v1-IMAGE");
-    if (hasImageSlot) imgIndex++;
+    // Google renders each question title before its image, so pair by
+    // position in the HTML. Keep image positions strictly increasing so
+    // duplicate titles still map to their own image (and never reuse one).
+    const titleIdx = html.indexOf(qTitle, Math.max(0, lastImageIdx));
+    const imagePosition =
+      titleIdx >= 0
+        ? imagePositions.find(
+            (p) => p.idx > titleIdx && p.idx > lastImageIdx,
+          )
+        : undefined;
+    if (imagePosition) lastImageIdx = imagePosition.idx;
+    const imageUrl = imagePosition?.url ?? extractImageUrl(q);
 
     questions.push({ title: qTitle, entryId, imageUrl });
-  }
-
-  // Fallback: if we couldn't pair by blob, but counts match, assign by order
-  const withSlot = questions.filter((q) => q.imageUrl || true);
-  if (questions.length === allImageUrls.length && questions.every((q) => !q.imageUrl)) {
-    questions.forEach((q, i) => {
-      q.imageUrl = allImageUrls[i] ?? null;
-    });
-  } else if (allImageUrls.length > 0 && questions.some((q) => !q.imageUrl)) {
-    // best-effort: fill missing in order for questions that look like products
-    let j = 0;
-    for (const q of questions) {
-      if (!q.imageUrl && j < allImageUrls.length) {
-        // only assign if this question had an image blob marker
-        // (we already tried above) - skip to avoid misalignment
-      }
-      if (q.imageUrl) j++;
-    }
   }
 
   return { title, questions };
@@ -158,7 +186,10 @@ export async function POST(request: Request) {
     const items = parsed.questions
       .filter((q) => q.imageUrl || /[-–]\s*[0-9][0-9.,]*\s*(k|tr|m)?/i.test(q.title))
       .map((q) => ({
-        name: q.title,
+        // keep raw title so the client can build the same slug as before
+        // (re-import upserts the existing row instead of making a duplicate)
+        title: q.title,
+        ...parseProduct(q.title),
         image_url: q.imageUrl,
         entry_id: q.entryId,
       }));

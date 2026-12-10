@@ -197,7 +197,14 @@ export function AdminBalisongsClient({
       });
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
-        items?: Array<{ name: string; image_url?: string | null }>;
+        items?: Array<{
+          title?: string;
+          name: string;
+          brandName?: string | null;
+          approxPrice?: number | null;
+          currency?: string;
+          image_url?: string | null;
+        }>;
         error?: string;
       } | null;
       if (!res.ok || !data?.ok || !Array.isArray(data.items)) {
@@ -206,8 +213,10 @@ export function AdminBalisongsClient({
       }
 
       const items = data.items.map((it) => {
+        const rawTitle = String(it.title ?? it.name ?? "").trim();
         const name = String(it.name ?? "").trim();
-        const slug = name
+        // slug from the original title: keeps the same DB row on re-import
+        const slug = rawTitle
           .toLowerCase()
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
@@ -216,11 +225,12 @@ export function AdminBalisongsClient({
         return {
           slug,
           name,
+          brand_name: it.brandName || undefined,
           handle_type: "channel",
           pivot_type: null,
           materials: null,
-          approx_price: null, // parsed server-side from name when missing
-          currency: "VND",
+          approx_price: it.approxPrice ?? null,
+          currency: it.currency || "VND",
           status: "published",
           is_clone: false,
           image_urls: it.image_url ? [it.image_url] : [],
@@ -235,7 +245,11 @@ export function AdminBalisongsClient({
       const impRes = await fetch("/api/admin/balisongs/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, brandName: "Google Form Import" }),
+        body: JSON.stringify({
+          items,
+          brandName: "Google Form Import",
+          replaceImages: true,
+        }),
       });
       const impData = (await impRes.json().catch(() => null)) as {
         ok?: boolean;

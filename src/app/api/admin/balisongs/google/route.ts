@@ -130,9 +130,11 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     items?: GoogleFormBalisongItem[];
     brandName?: string;
+    replaceImages?: boolean;
   } | null;
   const items = Array.isArray(body?.items) ? body.items : [];
   const defaultBrandName = (body?.brandName ?? "Google Form Import").trim() || "Google Form Import";
+  const replaceImages = body?.replaceImages === true;
 
   if (items.length === 0) {
     return NextResponse.json({ error: "emptyItems" }, { status: 400 });
@@ -246,13 +248,16 @@ export async function POST(request: Request) {
         !hasStoredImage &&
         (existingImgs ?? []).every((img) => isGoogleHostedImageUrl(String(img.url ?? "")));
 
-      if (hasOnlyGoogleRemote) {
-        // remove old remote-only rows so we can replace with durable stored images
+      if (replaceImages || hasOnlyGoogleRemote) {
+        // Full re-import: remove old rows so the new source image becomes primary.
         await admin.from("balisong_images").delete().eq("balisong_id", balisongId);
       }
 
       const shouldImportImages =
-        !existingImgs || existingImgs.length === 0 || hasOnlyGoogleRemote;
+        replaceImages ||
+        !existingImgs ||
+        existingImgs.length === 0 ||
+        hasOnlyGoogleRemote;
 
       if (shouldImportImages) {
         for (let i = 0; i < imageUrls.length; i++) {

@@ -61,13 +61,19 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const onSelectionChangeRef = React.useRef(onSelectionChange);
   React.useEffect(() => {
-    if (!onSelectionChange) return;
+    onSelectionChangeRef.current = onSelectionChange;
+  }, [onSelectionChange]);
+
+  React.useEffect(() => {
+    const callback = onSelectionChangeRef.current;
+    if (!callback) return;
     const selected = table
       .getSelectedRowModel()
       .rows.map((r) => r.original);
-    onSelectionChange(selected);
-  }, [rowSelection, onSelectionChange, table]);
+    callback(selected);
+  }, [rowSelection, table]);
 
   return (
     <div className="space-y-3">
