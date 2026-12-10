@@ -75,7 +75,10 @@ export default async function LocaleLayout({
 
   // Onboarding gate (authorization belongs in server components, not proxy).
   // Exempt pages let a new user finish onboarding or read legal terms.
-  const pathname = (await headers()).get("x-pathname") || "";
+  const pathname = ((await headers()).get("x-pathname") || "").replace(
+    /^\/(en|vi)(?=\/|$)/,
+    ""
+  );
   const onboardingExempt = ["/onboarding", "/legal", "/login"];
   if (
     userId &&
