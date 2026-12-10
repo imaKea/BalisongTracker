@@ -62,9 +62,16 @@ export function canLeaveReview(params: {
   listingStatus: string;
   sellerId: string;
   buyerId: string | null;
+  buyerConfirmed: boolean;
   currentUserId: string;
 }): boolean {
-  if (params.listingStatus !== "sold" || !params.buyerId) return false;
+  if (
+    params.listingStatus !== "sold" ||
+    !params.buyerId ||
+    !params.buyerConfirmed
+  ) {
+    return false;
+  }
   return (
     params.currentUserId === params.sellerId ||
     params.currentUserId === params.buyerId

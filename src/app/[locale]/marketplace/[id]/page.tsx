@@ -51,6 +51,7 @@ export default async function ListingDetailPage({
         listingStatus: listing.status,
         sellerId: listing.seller_id,
         buyerId: listing.buyer_id,
+        buyerConfirmed: listing.buyer_confirmed,
         currentUserId: userId,
       })
   );
@@ -157,6 +158,8 @@ export default async function ListingDetailPage({
       <ListingActionsClient
         listingId={listing.id}
         isOwner={isOwner}
+        isBuyer={Boolean(userId && userId === listing.buyer_id)}
+        buyerConfirmed={listing.buyer_confirmed}
         status={listing.status}
         canReview={eligibleToReview}
       />

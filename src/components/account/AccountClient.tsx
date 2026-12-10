@@ -44,7 +44,7 @@ export function AccountClient({
   const locale = useLocale();
   const router = useRouter();
 
-  const [tab, setTab] = useState<"profile" | "progress" | "collection">("profile");
+  const [tab, setTab] = useState<"profile" | "progress" | "collection" | "password">("profile");
   const [displayName, setDisplayName] = useState(profile.display_name || "");
   const [countryCode, setCountryCode] = useState(profile.country_code || "VN");
   const [preferredLanguage, setPreferredLanguage] = useState<"en" | "vi">(profile.preferred_language || "en");
@@ -59,6 +59,37 @@ export function AccountClient({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState<string | null>(null);
+
+  async function handlePasswordChange(e: FormEvent) {
+    e.preventDefault();
+    setPasswordBusy(true);
+    setPasswordMsg(null);
+    try {
+      const res = await fetch("/api/auth/password/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (res.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setPasswordMsg(t("passwordForm.saved"));
+      } else {
+        setPasswordMsg(
+          t(`passwordForm.${data?.error || "generic"}` as Parameters<typeof t>[0])
+        );
+      }
+    } catch {
+      setPasswordMsg(t("passwordForm.generic"));
+    } finally {
+      setPasswordBusy(false);
+    }
+  }
 
   async function handleSaveProfile(e: FormEvent) {
     e.preventDefault();
@@ -141,9 +172,47 @@ export function AccountClient({
         <button type="button" onClick={() => setTab("collection")} className={tabClass(tab === "collection")}>
           {tCollection("title")}
         </button>
+        <button type="button" onClick={() => setTab("password")} className={tabClass(tab === "password")}>
+          {t("tabs.password")}
+        </button>
       </div>
 
-      {tab === "collection" ? (
+      {tab === "password" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("passwordForm.title")}</CardTitle>
+            <CardDescription>{t("passwordForm.description")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handlePasswordChange} className="max-w-md space-y-4">
+              <div className="space-y-1">
+                <Label>{t("passwordForm.current")}</Label>
+                <Input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>{t("passwordForm.next")}</Label>
+                <Input
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={72}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+              {passwordMsg && <p className="text-sm text-danger">{passwordMsg}</p>}
+              <Button type="submit" size="sm" disabled={passwordBusy}>
+                {passwordBusy ? tCommon("saving") : t("passwordForm.submit")}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      ) : tab === "collection" ? (
         <CollectionTab items={collectionItems} catalogOptions={catalogOptions} />
       ) : tab === "profile" ? (
         <div className="space-y-6">

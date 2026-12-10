@@ -12,11 +12,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function ListingActionsClient({
   listingId,
   isOwner,
+  isBuyer,
+  buyerConfirmed,
   status,
   canReview,
 }: {
   listingId: string;
   isOwner: boolean;
+  isBuyer: boolean;
+  buyerConfirmed: boolean;
   status: string;
   canReview: boolean;
 }) {
@@ -47,6 +51,20 @@ export function ListingActionsClient({
           router.refresh();
         }
       }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmPurchase() {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/marketplace/${listingId}/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "confirm_purchase" }),
+      });
+      if (res.ok) router.refresh();
     } finally {
       setBusy(false);
     }
@@ -113,7 +131,22 @@ export function ListingActionsClient({
               disabled={busy}
               onClick={() => runOwnerAction("delete")}
             >
-              Delete
+              {t("delete")}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {isBuyer && status === "sold" && !buyerConfirmed && (
+        <Card>
+          <CardContent className="p-4">
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy}
+              onClick={confirmPurchase}
+            >
+              {t("confirmPurchase")}
             </Button>
           </CardContent>
         </Card>

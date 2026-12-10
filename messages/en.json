@@ -349,6 +349,8 @@
     "description": "Description",
     "markSold": "Mark as Sold",
     "renew": "Renew (+45d)",
+    "confirmPurchase": "Confirm purchase",
+    "delete": "Delete",
     "buyerUsername": "Buyer display name",
     "contactSeller": "Contact",
     "report": "Report",

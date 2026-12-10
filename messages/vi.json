@@ -349,6 +349,8 @@
     "description": "Mô tả",
     "markSold": "Đánh dấu Đã bán",
     "renew": "Gia hạn (+45 ngày)",
+    "confirmPurchase": "Xác nhận đã mua",
+    "delete": "Xóa",
     "buyerUsername": "Tên hiển thị người mua",
     "contactSeller": "Liên hệ",
     "report": "Báo cáo",

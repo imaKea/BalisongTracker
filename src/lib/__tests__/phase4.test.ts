@@ -32,6 +32,7 @@ describe("Phase 4 marketplace & review eligibility", () => {
         listingStatus: "active",
         sellerId: "s1",
         buyerId: "b1",
+        buyerConfirmed: false,
         currentUserId: "b1",
       })
     ).toBe(false);
@@ -41,6 +42,7 @@ describe("Phase 4 marketplace & review eligibility", () => {
         listingStatus: "sold",
         sellerId: "s1",
         buyerId: null,
+        buyerConfirmed: false,
         currentUserId: "s1",
       })
     ).toBe(false);
@@ -50,6 +52,7 @@ describe("Phase 4 marketplace & review eligibility", () => {
         listingStatus: "sold",
         sellerId: "s1",
         buyerId: "b1",
+        buyerConfirmed: true,
         currentUserId: "other",
       })
     ).toBe(false);
@@ -59,6 +62,7 @@ describe("Phase 4 marketplace & review eligibility", () => {
         listingStatus: "sold",
         sellerId: "s1",
         buyerId: "b1",
+        buyerConfirmed: true,
         currentUserId: "b1",
       })
     ).toBe(true);
