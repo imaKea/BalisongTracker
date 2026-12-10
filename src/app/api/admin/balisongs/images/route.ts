@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdminOrMod } from "@/lib/auth/admin-guard";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { recordAuditLog } from "@/lib/audit";
+import { validateImageUpload } from "@/lib/images/validate";
 
 const MAX_IMAGES_PER_BALISONG = 5;
 
@@ -41,8 +42,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "invalidInput" }, { status: 400 });
     }
 
-    if (file.size > 1024 * 1024) {
-      return NextResponse.json({ error: "fileTooLarge" }, { status: 400 });
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const valid = validateImageUpload(file, buffer, 1024 * 1024);
+    if (!valid.ok) {
+      return NextResponse.json({ error: valid.error === "invalidFileType" ? "invalidFileType" : "fileTooLarge" }, { status: 400 });
     }
 
     const { count } = await admin
@@ -54,14 +57,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "maxImagesReached" }, { status: 400 });
     }
 
-    const ext = file.type === "image/webp" ? "webp" : "jpg";
-    const storagePath = `${balisongId}/${Date.now()}.${ext}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const storagePath = `${balisongId}/${Date.now()}.${valid.ext}`;
 
     const { error: uploadError } = await admin.storage
       .from("balisongs")
       .upload(storagePath, buffer, {
-        contentType: file.type || "image/webp",
+        contentType: valid.mime,
         upsert: false,
       });
 

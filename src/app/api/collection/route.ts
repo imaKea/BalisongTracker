@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { sanitizeText } from "@/lib/utils";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const addSchema = z
   .object({
@@ -25,6 +26,11 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const rl = await checkRateLimit(`collection:${user.id}`, 60, 3600);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "rateLimited" }, { status: 429 });
   }
 
   const body = await request.json();
@@ -80,6 +86,11 @@ export async function DELETE(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const rl = await checkRateLimit(`collection:${user.id}`, 60, 3600);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "rateLimited" }, { status: 429 });
   }
 
   const body = await request.json();

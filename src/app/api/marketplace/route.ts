@@ -10,6 +10,7 @@ import {
 } from "@/lib/validations/phase4";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizeText } from "@/lib/utils";
+import { validateImageUpload } from "@/lib/images/validate";
 
 const MAX_LISTING_IMAGES = 5;
 
@@ -165,13 +166,14 @@ export async function POST(request: Request) {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.size > 1024 * 1024) continue;
-      const storagePath = `${user.id}/${listing.id}/${i}-${Date.now()}.webp`;
       const buffer = Buffer.from(await file.arrayBuffer());
+      const valid = validateImageUpload(file, buffer, 1024 * 1024);
+      if (!valid.ok) continue;
+      const storagePath = `${user.id}/${listing.id}/${i}-${Date.now()}.${valid.ext}`;
       const { error: upErr } = await admin.storage
         .from("listings")
         .upload(storagePath, buffer, {
-          contentType: file.type || "image/webp",
+          contentType: valid.mime,
           upsert: false,
         });
       if (!upErr) {

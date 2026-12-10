@@ -3,6 +3,8 @@ import {
   createAdminSupabaseClient,
   createServerSupabaseClient,
 } from "@/lib/supabase/server";
+import { validateImageUpload } from "@/lib/images/validate";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const supabase = await createServerSupabaseClient();
@@ -18,19 +20,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const formData = await request.formData();
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size > 1024 * 1024) {
-    return NextResponse.json({ error: "invalidFile" }, { status: 400 });
+  const rl = await checkRateLimit(`avatar_upload:${user.id}`, 10, 3600);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "rateLimited" }, { status: 429 });
   }
 
-  const storagePath = `${user.id}/avatar-${Date.now()}.webp`;
+  const formData = await request.formData();
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: "invalidFile" }, { status: 400 });
+  }
   const buffer = Buffer.from(await file.arrayBuffer());
+  const valid = validateImageUpload(file, buffer, 1024 * 1024);
+  if (!valid.ok) {
+    return NextResponse.json({ error: valid.error }, { status: 400 });
+  }
+
+  const storagePath = `${user.id}/avatar-${Date.now()}.${valid.ext}`;
 
   const { error: uploadError } = await admin.storage
     .from("avatars")
     .upload(storagePath, buffer, {
-      contentType: file.type || "image/webp",
+      contentType: valid.mime,
       upsert: true,
     });
 

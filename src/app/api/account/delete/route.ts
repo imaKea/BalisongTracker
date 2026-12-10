@@ -3,6 +3,7 @@ import {
   createAdminSupabaseClient,
   createServerSupabaseClient,
 } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST() {
   try {
@@ -17,6 +18,11 @@ export async function POST() {
     } = await supabase.auth.getUser();
     if (!user) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
+    const rl = await checkRateLimit(`account_delete:${user.id}`, 3, 3600);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "rateLimited" }, { status: 429 });
     }
 
     // Anonymize profile while keeping reviews intact as "deleted user"
