@@ -133,6 +133,7 @@ export function BalisongCatalogClient({
         </div>
 
         <select
+          aria-label={t("allBrands")}
           value={brandId}
           onChange={(e) => setBrandId(e.target.value)}
           className="select-field"
@@ -146,6 +147,7 @@ export function BalisongCatalogClient({
         </select>
 
         <select
+          aria-label={t("allHandles")}
           value={handleType}
           onChange={(e) => setHandleType(e.target.value)}
           className="select-field"
@@ -156,6 +158,7 @@ export function BalisongCatalogClient({
         </select>
 
         <select
+          aria-label={t("allPivots")}
           value={pivotType}
           onChange={(e) => setPivotType(e.target.value)}
           className="select-field"

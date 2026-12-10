@@ -170,7 +170,8 @@
       "submitting": "Submitting...",
       "success": "Thank you! Your trick suggestion has been sent to the moderation queue.",
       "error": "Could not submit suggestion. Please check your inputs."
-    }
+    },
+    "emptyFilter": "No tricks match your filters."
   },
   "account": {
     "title": "My Account",

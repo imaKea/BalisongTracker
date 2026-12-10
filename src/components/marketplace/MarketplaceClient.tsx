@@ -103,6 +103,7 @@ export function MarketplaceClient({
         </div>
 
         <select
+          aria-label={t("allTypes")}
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
           className="select-field"
@@ -114,6 +115,7 @@ export function MarketplaceClient({
         </select>
 
         <select
+          aria-label={t("allConditions")}
           value={conditionFilter}
           onChange={(e) => setConditionFilter(e.target.value)}
           className="select-field"
@@ -138,6 +140,7 @@ export function MarketplaceClient({
         </select>
 
         <select
+          aria-label={t("allCountries")}
           value={countryFilter}
           onChange={(e) => setCountryFilter(e.target.value)}
           className="select-field"

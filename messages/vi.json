@@ -170,7 +170,8 @@
       "submitting": "Đang gửi...",
       "success": "Cảm ơn bạn! Đề xuất kỹ thuật đã được đưa vào hàng chờ duyệt.",
       "error": "Không thể gửi đề xuất. Vui lòng kiểm tra lại thông tin."
-    }
+    },
+    "emptyFilter": "Không có trick nào phù hợp bộ lọc."
   },
   "account": {
     "title": "Tài khoản của tôi",
