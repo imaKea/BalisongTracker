@@ -35,7 +35,8 @@ In your Supabase SQL Editor (or via Supabase CLI), run in order:
 5. `supabase/migrations/0005_profile_avatar_bbcode.sql`
 6. `supabase/migrations/0006_handle_pivot_split.sql`
 7. `supabase/migrations/0007_drop_otp_codes.sql` (only after deploying the password-only auth)
-8. `supabase/seed.sql`
+8. `supabase/migrations/0008_marketplace_rls_hardening.sql` (tightens marketplace/review RLS)
+9. `supabase/seed.sql`
 
 Re-run `0005`/`0006` only once; they create policies/enums that are not all idempotent.
 
@@ -54,6 +55,10 @@ npm run build
 1. Push the repository to GitHub and import into Vercel.
 2. Add all variables from `.env.example` in Vercel Project Settings.
 3. Update `NEXT_PUBLIC_SITE_URL` and Supabase Redirect URLs to your production domain.
+
+## Proxy / Middleware (Hard Rule C)
+
+`src/proxy.ts` is intentionally lightweight: locale negotiation (next-intl), `X-Robots-Tag: noindex,nofollow,noarchive`, a cookie-presence redirect for protected paths (`/account,/onboarding,/admin,/marketplace/new`), and forwarding `x-pathname` for server layouts. It does **not** query the database, check roles, call external services, or do crypto. The matcher skips `api`, `_next`, and static-asset paths. Real authorization is enforced in server layouts/components and Supabase RLS.
 
 ## Accounts & Passwords
 
