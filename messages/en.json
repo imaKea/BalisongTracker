@@ -212,7 +212,11 @@
     "collectionPhase3": "Collection items will appear in Phase 3.",
     "listingsTitle": "Active Listings",
     "listingsPhase4": "Marketplace listings and reviews will appear in Phase 4.",
-    "reviewsTitle": "Seller Reviews"
+    "reviewsTitle": "Seller Reviews",
+    "completedSales": "{count} completed sale(s)",
+    "noActiveListings": "No active listings.",
+    "avgRating": "Average rating: {rating} / 5 ({count} review(s))",
+    "noReviews": "No reviews yet."
   },
   "admin": {
     "title": "Admin Panel",
@@ -364,7 +368,10 @@
       "comment": "Comment",
       "submit": "Submit Review",
       "reply": "Reply",
-      "noReviews": "No reviews yet."
+      "noReviews": "No reviews yet.",
+      "replyLabel": "Reply",
+      "replyPlaceholder": "Write a public reply...",
+      "replySubmit": "Post reply"
     },
     "form": {
       "titleLabel": "Listing Title",
@@ -495,5 +502,11 @@
     "badgeLive": "Live",
     "openCard": "View details",
     "ctaCatalog": "Open the catalog"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "loading": "Loading...",
+    "empty": "No notifications yet."
   }
 }

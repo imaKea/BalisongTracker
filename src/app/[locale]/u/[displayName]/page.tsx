@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { countryCodeToFlag } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { BbcodeRenderer } from "@/components/shared/BbcodeRenderer";
+import { Link } from "@/i18n/navigation";
 import {
   Card,
   CardContent,
@@ -22,6 +23,7 @@ export default async function PublicProfilePage({
   const t = await getTranslations("publicProfile");
   const tCommon = await getTranslations("common");
   const tCollection = await getTranslations("collection.lists");
+  const tMarketplace = await getTranslations("marketplace");
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
@@ -31,7 +33,7 @@ export default async function PublicProfilePage({
   const decodedName = decodeURIComponent(displayName);
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select("id, display_name, bio, avatar_url, country_code, created_at, is_verified, show_trick_progress, show_collection")
     .ilike("display_name", decodedName)
     .is("deleted_at", null)
     .eq("is_banned", false)
@@ -115,6 +117,45 @@ export default async function PublicProfilePage({
       }));
     }
   }
+
+  const [activeListingsRes, soldListingsRes, reviewsRes] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("id, title, status, type, price, currency, created_at")
+      .eq("seller_id", profile.id)
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("seller_id", profile.id)
+      .eq("status", "sold")
+      .is("deleted_at", null),
+    supabase
+      .from("reviews")
+      .select("id, rating, comment, reply, created_at, reviewer:profiles!reviews_reviewer_id_fkey(display_name, deleted_at)")
+      .eq("reviewee_id", profile.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(10),
+  ]);
+
+  const activeListings = activeListingsRes.data ?? [];
+  const completedSales = soldListingsRes.count ?? 0;
+  const reviews = (reviewsRes.data ?? []) as Array<{
+    id: string;
+    rating: number;
+    comment: string;
+    reply: string | null;
+    created_at: string;
+    reviewer: { display_name: string | null; deleted_at: string | null } | { display_name: string | null; deleted_at: string | null }[] | null;
+  }>;
+  const avgRating =
+    reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1)
+      : null;
 
   return (
     <div className="site-container max-w-4xl space-y-6 py-10 md:py-14">
@@ -228,16 +269,73 @@ export default async function PublicProfilePage({
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {t("listingsTitle")} &amp; {t("reviewsTitle")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">{t("listingsPhase4")}</p>
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("listingsTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              {t("completedSales", { count: completedSales })}
+            </p>
+            {activeListings.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noActiveListings")}</p>
+            ) : (
+              <ul className="space-y-2">
+                {activeListings.map((l) => (
+                  <li key={l.id} className="flex items-center justify-between gap-3 text-sm">
+                    <Link href={`/marketplace/${l.id}`} className="truncate font-medium hover:text-steel">
+                      {l.title}
+                    </Link>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {l.price != null ? `${l.price} ${l.currency || "USD"}` : tMarketplace(`type.${l.type}`)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("reviewsTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              {avgRating ? t("avgRating", { rating: avgRating, count: reviews.length }) : t("noReviews")}
+            </p>
+            {reviews.length === 0 ? null : (
+              <ul className="divide-y divide-outline">
+                {reviews.map((rev) => {
+                  const reviewer = Array.isArray(rev.reviewer) ? rev.reviewer[0] : rev.reviewer;
+                  const authorName =
+                    reviewer && !reviewer.deleted_at && reviewer.display_name
+                      ? reviewer.display_name
+                      : "Deleted user";
+                  return (
+                    <li key={rev.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                      <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="font-medium">{authorName}</span>
+                        <span className="text-warning" aria-label={`${rev.rating} / 5`}>
+                          {"★".repeat(rev.rating)}
+                          {"☆".repeat(5 - rev.rating)}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-relaxed text-muted-foreground">{rev.comment}</p>
+                      {rev.reply && (
+                        <p className="border-l-2 border-steel/40 pl-3 text-xs leading-relaxed text-steel">
+                          {rev.reply}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

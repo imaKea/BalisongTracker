@@ -7,6 +7,7 @@ import { canLeaveReview } from "@/lib/validations/phase4";
 import { countryCodeToFlag } from "@/lib/utils";
 import { BalisongGallery } from "@/components/balisongs/BalisongGallery";
 import { ListingActionsClient } from "@/components/marketplace/ListingActionsClient";
+import { ReviewReplyForm } from "@/components/marketplace/ReviewReplyForm";
 import { ReportButton } from "@/components/shared/ReportButton";
 import { CollapsibleDescription } from "@/components/content/CollapsibleDescription";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +60,7 @@ export default async function ListingDetailPage({
   const { data: reviews } = await supabase
     .from("reviews")
     .select(
-      "id, rating, comment, reply, created_at, reviewer:profiles!reviews_reviewer_id_fkey(display_name, deleted_at)"
+      "id, rating, comment, reply, created_at, reviewee_id, reviewer:profiles!reviews_reviewer_id_fkey(display_name, deleted_at)"
     )
     .eq("listing_id", listing.id)
     .is("deleted_at", null)
@@ -195,8 +196,11 @@ export default async function ListingDetailPage({
                     <p className="text-sm leading-relaxed text-muted-foreground">{rev.comment}</p>
                     {rev.reply && (
                       <p className="border-l-2 border-steel/40 pl-3 text-xs leading-relaxed text-steel">
-                        Reply: {rev.reply}
+                        {t("reviews.replyLabel")}: {rev.reply}
                       </p>
+                    )}
+                    {!rev.reply && userId && rev.reviewee_id === userId && (
+                      <ReviewReplyForm reviewId={rev.id} />
                     )}
                   </li>
                 );

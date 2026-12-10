@@ -7,6 +7,7 @@ import { Menu, X, LogOut, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { NotificationsBell } from "@/components/layout/NotificationsBell";
 import { countryCodeToFlag } from "@/lib/utils";
 import { ButterflyMark } from "@/components/shared/Butterfly";
 import type { Profile } from "@/types/database";
@@ -86,6 +87,7 @@ export function Navbar({ profile, isAuthenticated }: NavbarProps) {
           <LanguageSwitcher />
           <ThemeToggle />
 
+          {isAuthenticated ? <NotificationsBell /> : null}
           {isAuthenticated ? (
             <div className="hidden items-center gap-1.5 sm:flex">
               {isModOrAdmin && (

@@ -212,7 +212,11 @@
     "collectionPhase3": "Danh sách bộ sưu tập sẽ hiển thị từ Giai đoạn 3.",
     "listingsTitle": "Tin đăng đang mở",
     "listingsPhase4": "Tin đăng chợ và đánh giá sẽ hiển thị từ Giai đoạn 4.",
-    "reviewsTitle": "Đánh giá uy tín"
+    "reviewsTitle": "Đánh giá uy tín",
+    "completedSales": "{count} giao dịch đã hoàn tất",
+    "noActiveListings": "Chưa có tin đăng đang hoạt động.",
+    "avgRating": "Đánh giá trung bình: {rating} / 5 ({count} đánh giá)",
+    "noReviews": "Chưa có đánh giá."
   },
   "admin": {
     "title": "Bảng điều khiển quản trị",
@@ -364,7 +368,10 @@
       "comment": "Nhận xét",
       "submit": "Gửi đánh giá",
       "reply": "Phản hồi",
-      "noReviews": "Chưa có đánh giá nào."
+      "noReviews": "Chưa có đánh giá nào.",
+      "replyLabel": "Phản hồi",
+      "replyPlaceholder": "Viết phản hồi công khai...",
+      "replySubmit": "Gửi phản hồi"
     },
     "form": {
       "titleLabel": "Tiêu đề tin đăng",
@@ -495,5 +502,11 @@
     "badgeLive": "Đang mở",
     "openCard": "Xem chi tiết",
     "ctaCatalog": "Mở danh mục tham khảo"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "markAllRead": "Đánh dấu đã đọc",
+    "loading": "Đang tải...",
+    "empty": "Chưa có thông báo."
   }
 }
