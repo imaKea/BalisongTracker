@@ -1,4 +1,4 @@
-import { extractYoutubeId } from "@/lib/youtube";
+import { parseVideoUrl } from "@/lib/video";
 
 export function removeDiacritics(input: string): string {
   return input
@@ -48,15 +48,36 @@ export function ensureUniqueSlug(
   return unique;
 }
 
+export function normalizeVideoUrl(raw?: string | null): {
+  url: string | null;
+  platform: "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null;
+  embedUrl: string | null;
+  warning: string | null;
+} {
+  const cleaned = cleanCellText(raw, 500);
+  if (!cleaned) return { url: null, platform: null, embedUrl: null, warning: null };
+  const parsed = parseVideoUrl(cleaned);
+  if (!parsed) {
+    return {
+      url: null,
+      platform: null,
+      embedUrl: null,
+      warning: `Invalid or unsupported video URL: ${cleaned}`,
+    };
+  }
+  return {
+    url: parsed.url,
+    platform: parsed.platform,
+    embedUrl: parsed.embedUrl,
+    warning: null,
+  };
+}
+
+/** Backward-compat alias. */
 export function normalizeYoutubeUrl(raw?: string | null): {
   url: string | null;
   warning: string | null;
 } {
-  const cleaned = cleanCellText(raw, 300);
-  if (!cleaned) return { url: null, warning: null };
-  const id = extractYoutubeId(cleaned);
-  if (!id) {
-    return { url: null, warning: `Invalid or non-YouTube URL: ${cleaned}` };
-  }
-  return { url: `https://www.youtube.com/watch?v=${id}`, warning: null };
+  const r = normalizeVideoUrl(raw);
+  return { url: r.url, warning: r.warning };
 }

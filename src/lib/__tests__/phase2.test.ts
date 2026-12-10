@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { extractYoutubeId, toYoutubeNocookieEmbedUrl } from "@/lib/youtube";
+import { parseVideoUrl } from "@/lib/video";
 import {
   trickProgressSchema,
   suggestTrickSchema,
@@ -22,6 +23,17 @@ describe("YouTube privacy-friendly embed helper", () => {
   });
 });
 
+describe("Multi-platform video parser", () => {
+  it("accepts supported platforms and rejects unsupported domains", () => {
+    expect(parseVideoUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")?.platform).toBe("youtube");
+    expect(parseVideoUrl("https://www.instagram.com/reel/abc123/")?.platform).toBe("instagram");
+    expect(parseVideoUrl("https://www.tiktok.com/@user/video/1234567890")?.platform).toBe("tiktok");
+    expect(parseVideoUrl("https://fb.watch/abc123/")?.platform).toBe("facebook");
+    expect(parseVideoUrl("https://x.com/user/status/1234567890123456789")?.platform).toBe("x");
+    expect(parseVideoUrl("https://example.com/watch?v=bad")).toBeNull();
+  });
+});
+
 describe("Phase 2 Zod schemas", () => {
   it("validates trick progress statuses", () => {
     expect(trickProgressSchema.safeParse({ status: "landed" }).success).toBe(true);
@@ -37,6 +49,22 @@ describe("Phase 2 Zod schemas", () => {
         category: "intermediate",
       }).success
     ).toBe(true);
+    expect(
+      suggestTrickSchema.safeParse({
+        nameEn: "Chaplin",
+        nameVi: "Chaplin",
+        category: "intermediate",
+        videoUrl: "https://www.instagram.com/reel/abc123/",
+      }).success
+    ).toBe(true);
+    expect(
+      suggestTrickSchema.safeParse({
+        nameEn: "Chaplin",
+        nameVi: "Chaplin",
+        category: "intermediate",
+        youtubeUrl: "https://example.com/not-allowed",
+      }).success
+    ).toBe(false);
     expect(
       suggestTrickSchema.safeParse({
         nameEn: "A",

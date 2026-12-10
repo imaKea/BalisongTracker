@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { suggestTrickSchema } from "@/lib/validations/phase2";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizeText } from "@/lib/utils";
+import { parseVideoUrl, youtubeUrlFromParsed } from "@/lib/video";
 
 function slugify(input: string): string {
   return input
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
     const suffix = crypto.randomBytes(3).toString("hex");
     const baseSlug = slugify(parsed.data.nameEn) || "trick";
     const slug = `${baseSlug}-${suffix}`;
+    const rawVideo = parsed.data.videoUrl || parsed.data.youtubeUrl || "";
+    const parsedVideo = parseVideoUrl(rawVideo);
 
     const { error } = await supabase.from("tricks").insert({
       slug,
@@ -49,7 +52,10 @@ export async function POST(request: Request) {
       category: parsed.data.category,
       description_en: sanitizeText(parsed.data.descriptionEn || ""),
       description_vi: sanitizeText(parsed.data.descriptionVi || ""),
-      youtube_url: parsed.data.youtubeUrl || null,
+      youtube_url: youtubeUrlFromParsed(parsedVideo),
+      video_url: parsedVideo?.url ?? null,
+      video_platform: parsedVideo?.platform ?? null,
+      video_embed_url: parsedVideo?.embedUrl ?? null,
       video_credit_name: parsed.data.videoCreditName
         ? sanitizeText(parsed.data.videoCreditName)
         : null,

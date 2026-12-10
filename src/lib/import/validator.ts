@@ -3,7 +3,7 @@ import {
   ensureUniqueSlug,
   generateSlug,
   normalizeForMatch,
-  normalizeYoutubeUrl,
+  normalizeVideoUrl,
 } from "./normalize";
 import {
   detectCircularPrerequisites,
@@ -33,6 +33,9 @@ export interface PreviewRow {
   descriptionEn: string;
   descriptionVi: string;
   youtubeUrl: string | null;
+  videoUrl: string | null;
+  videoPlatform: "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null;
+  videoEmbedUrl: string | null;
   videoCreditName: string | null;
   imageUrl: string | null;
   prerequisiteNames: string[];
@@ -126,9 +129,9 @@ export function validateAndPreviewRows(params: {
       warnings.push("Missing description");
     }
 
-    const yt = normalizeYoutubeUrl(fields.video_url);
-    if (yt.warning) warnings.push(yt.warning);
-    if (!yt.url && !yt.warning) warnings.push("Missing video URL");
+    const vid = normalizeVideoUrl(fields.video_url);
+    if (vid.warning) warnings.push(vid.warning);
+    if (!vid.url && !vid.warning) warnings.push("Missing video URL");
 
     const externalId = fields.external_id || null;
     const normName = normalizeForMatch(nameEn);
@@ -174,7 +177,10 @@ export function validateAndPreviewRows(params: {
       category,
       descriptionEn,
       descriptionVi,
-      youtubeUrl: yt.url,
+      youtubeUrl: vid.platform === "youtube" ? vid.url : null,
+      videoUrl: vid.url,
+      videoPlatform: vid.platform,
+      videoEmbedUrl: vid.embedUrl,
       videoCreditName: fields.video_credit || null,
       imageUrl: fields.image_url || null,
       prerequisiteNames: splitList(fields.prerequisites),

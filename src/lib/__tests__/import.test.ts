@@ -3,6 +3,7 @@ import {
   ensureUniqueSlug,
   generateSlug,
   normalizeYoutubeUrl,
+  normalizeVideoUrl,
 } from "@/lib/import/normalize";
 import {
   detectHeaderRowIndex,
@@ -65,6 +66,18 @@ describe("Google Sheets Trick Import pure logic", () => {
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
     );
     expect(normalizeYoutubeUrl("https://example.com/video").warning).toBeTruthy();
+  });
+
+  it("normalizes supported multi-platform video URLs and rejects unsupported domains", () => {
+    expect(normalizeVideoUrl("https://www.instagram.com/reel/abc123/")).toMatchObject({
+      platform: "instagram",
+      url: "https://www.instagram.com/reel/abc123/",
+      warning: null,
+    });
+    expect(normalizeVideoUrl("https://www.tiktok.com/@user/video/1234567890").platform).toBe("tiktok");
+    expect(normalizeVideoUrl("https://www.facebook.com/watch/?v=1234567890").platform).toBe("facebook");
+    expect(normalizeVideoUrl("https://x.com/user/status/1234567890123456789").platform).toBe("x");
+    expect(normalizeVideoUrl("https://evil.example.com/video/1").warning).toBeTruthy();
   });
 
   it("generates clean ASCII slugs and ensures uniqueness", () => {

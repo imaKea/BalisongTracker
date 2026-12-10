@@ -34,7 +34,7 @@ const getCachedTrickCatalog = unstable_cache(
         .order("sort_order", { ascending: true }),
       supabase
         .from("tricks")
-        .select("id, slug, name_en, name_vi, category, youtube_url, image_url, sort_order")
+        .select("id, slug, name_en, name_vi, category, youtube_url, video_url, video_platform, video_embed_url, image_url, sort_order")
         .eq("status", "published")
         .is("deleted_at", null)
         .order("sort_order", { ascending: true }),

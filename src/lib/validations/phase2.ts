@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COUNTRY_CODES } from "@/lib/countries";
+import { parseVideoUrl } from "@/lib/video";
 
 export const trickProgressSchema = z.object({
   status: z.enum([
@@ -11,18 +12,23 @@ export const trickProgressSchema = z.object({
   ]),
 });
 
+const videoUrlField = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .or(z.literal(""))
+  .refine((val) => !val || Boolean(parseVideoUrl(val)), "invalidVideoUrl");
+
 export const suggestTrickSchema = z.object({
   nameEn: z.string().trim().min(2).max(120),
   nameVi: z.string().trim().min(2).max(120),
   category: z.enum(["basic", "intermediate", "advanced", "tech"]),
   descriptionEn: z.string().trim().max(2000).optional().default(""),
   descriptionVi: z.string().trim().max(2000).optional().default(""),
-  youtubeUrl: z
-    .string()
-    .trim()
-    .max(300)
-    .optional()
-    .or(z.literal("")),
+  // `youtubeUrl` kept for backward compat; `videoUrl` is the generic field.
+  youtubeUrl: videoUrlField,
+  videoUrl: videoUrlField,
   videoCreditName: z.string().trim().max(120).optional().or(z.literal("")),
   videoCreditUrl: z
     .string()

@@ -6,6 +6,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { adminTrickSchema } from "@/lib/validations/phase2";
 import { recordAuditLog } from "@/lib/audit";
 import { sanitizeText } from "@/lib/utils";
+import { parseVideoUrl, youtubeUrlFromParsed } from "@/lib/video";
 
 const bulkSchema = z.object({
   action: z.enum([
@@ -162,6 +163,8 @@ export async function POST(request: Request) {
   }
 
   const d = parsed.data;
+  const rawVideo = d.videoUrl || d.youtubeUrl || "";
+  const parsedVideo = parseVideoUrl(rawVideo);
   const payload = {
     slug: d.slug,
     name_en: sanitizeText(d.nameEn),
@@ -169,7 +172,10 @@ export async function POST(request: Request) {
     category: d.category,
     description_en: sanitizeText(d.descriptionEn || ""),
     description_vi: sanitizeText(d.descriptionVi || ""),
-    youtube_url: d.youtubeUrl || null,
+    youtube_url: youtubeUrlFromParsed(parsedVideo),
+    video_url: parsedVideo?.url ?? null,
+    video_platform: parsedVideo?.platform ?? null,
+    video_embed_url: parsedVideo?.embedUrl ?? null,
     video_credit_name: d.videoCreditName
       ? sanitizeText(d.videoCreditName)
       : null,

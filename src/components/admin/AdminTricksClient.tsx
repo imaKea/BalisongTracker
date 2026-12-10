@@ -25,6 +25,9 @@ export interface AdminTrickRow {
   description_en: string;
   description_vi: string;
   youtube_url: string | null;
+  video_url?: string | null;
+  video_platform?: string | null;
+  video_embed_url?: string | null;
   video_credit_name: string | null;
   video_credit_url: string | null;
   sort_order: number;
@@ -58,7 +61,7 @@ export function AdminTricksClient({
   const [status, setStatus] = useState<AdminTrickRow["status"]>("published");
   const [descriptionEn, setDescriptionEn] = useState("");
   const [descriptionVi, setDescriptionVi] = useState("");
-  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [creditName, setCreditName] = useState("");
   const [creditUrl, setCreditUrl] = useState("");
   const [saving, setSaving] = useState(false);
@@ -76,7 +79,7 @@ export function AdminTricksClient({
     setStatus("published");
     setDescriptionEn("");
     setDescriptionVi("");
-    setYoutubeUrl("");
+    setVideoUrl("");
     setCreditName("");
     setCreditUrl("");
     setShowForm(true);
@@ -92,7 +95,7 @@ export function AdminTricksClient({
     setStatus(row.status);
     setDescriptionEn(row.description_en || "");
     setDescriptionVi(row.description_vi || "");
-    setYoutubeUrl(row.youtube_url || "");
+    setVideoUrl(row.video_url || row.youtube_url || "");
     setCreditName(row.video_credit_name || "");
     setCreditUrl(row.video_credit_url || "");
     setShowForm(true);
@@ -115,7 +118,8 @@ export function AdminTricksClient({
           status,
           descriptionEn,
           descriptionVi,
-          youtubeUrl,
+          youtubeUrl: videoUrl,
+          videoUrl,
           videoCreditName: creditName,
           videoCreditUrl: creditUrl,
         }),
@@ -395,10 +399,11 @@ export function AdminTricksClient({
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label>YouTube URL</Label>
+                  <Label>Video URL (YouTube / Instagram / TikTok / Facebook / X)</Label>
                   <Input
-                    value={youtubeUrl}
-                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://..."
                   />
                 </div>
                 <div className="space-y-1.5">

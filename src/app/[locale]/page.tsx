@@ -31,7 +31,7 @@ import { RevealSection } from "@/components/motion/Reveal";
 import type { BalisongSummary, TrickSummary } from "@/types/database";
 
 const getCachedHomepageTricks = unstable_cache(
-  async (): Promise<(TrickSummary & { youtube_url: string | null; image_url: string | null })[]> => {
+  async (): Promise<(TrickSummary & { youtube_url: string | null; video_url: string | null; image_url: string | null })[]> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return [];
@@ -40,12 +40,12 @@ const getCachedHomepageTricks = unstable_cache(
     });
     const { data } = await supabase
       .from("tricks")
-      .select("id, slug, name_en, name_vi, category, youtube_url, image_url, created_at")
+      .select("id, slug, name_en, name_vi, category, youtube_url, video_url, image_url, created_at")
       .eq("status", "published")
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(6);
-    return (data ?? []) as (TrickSummary & { youtube_url: string | null; image_url: string | null })[];
+    return (data ?? []) as (TrickSummary & { youtube_url: string | null; video_url: string | null; image_url: string | null })[];
   },
   ["homepage-tricks"],
   { revalidate: 60, tags: ["homepage", "trick-catalog"] },
@@ -307,7 +307,8 @@ export default async function HomePage({
           ) : (
             <div className="scroll-fade grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {newestTricks.map((trick) => {
-                const ytId = extractYoutubeId(trick.youtube_url);
+                const videoRef = (trick as { video_url?: string | null }).video_url || trick.youtube_url;
+                const ytId = extractYoutubeId(videoRef);
                 const thumbUrl =
                   trick.image_url ||
                   (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null);
@@ -331,7 +332,7 @@ export default async function HomePage({
                             <Video className="h-7 w-7 text-steel" />
                           </div>
                         )}
-                        {trick.youtube_url && (
+                        {((trick as { video_url?: string | null }).video_url || trick.youtube_url) && (
                           <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/80 text-steel backdrop-blur">
                             <PlayCircle className="h-4 w-4" />
                           </span>

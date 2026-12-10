@@ -3,8 +3,8 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/auth/session";
-import { extractYoutubeId, toYoutubeNocookieEmbedUrl } from "@/lib/youtube";
-import { YoutubeFacade } from "@/components/tricks/YoutubeFacade";
+import { parseVideoUrl, videoPlatformLabel, youtubeUrlFromParsed } from "@/lib/video";
+import { VideoEmbed } from "@/components/tricks/VideoEmbed";
 import { CollapsibleDescription } from "@/components/content/CollapsibleDescription";
 import {
   TrickProgressSelector,
@@ -106,8 +106,24 @@ export default async function TrickDetailPage({
     )
     .slice(0, 6);
 
-  const videoId = extractYoutubeId(trick.youtube_url);
-  const embedUrl = toYoutubeNocookieEmbedUrl(trick.youtube_url);
+  const rawVideo =
+    (trick.video_url as string | null) ||
+    (trick.youtube_url as string | null) ||
+    "";
+  const parsedVideo = parseVideoUrl(rawVideo);
+  // Back-compat: legacy rows may only have youtube_url with no video_platform.
+  const videoUrl = parsedVideo?.url ?? (rawVideo || null);
+  const videoPlatform =
+    (trick.video_platform as string | null) || parsedVideo?.platform || null;
+  const videoEmbedUrl =
+    (trick.video_embed_url as string | null) || parsedVideo?.embedUrl || null;
+  const videoThumb =
+    parsedVideo?.thumbnailUrl ||
+    (videoPlatform === "youtube"
+      ? parseVideoUrl(youtubeUrlFromParsed(parsedVideo))?.thumbnailUrl ?? null
+      : null) ||
+    (trick.image_url as string | null) ||
+    null;
   const title = locale === "vi" ? trick.name_vi : trick.name_en;
   const description = locale === "vi" ? trick.description_vi : trick.description_en;
 
@@ -157,19 +173,41 @@ export default async function TrickDetailPage({
         </div>
       )}
 
-      {/* Video Embed */}
+      {/* Video */}
       <Card>
         <CardContent className="p-4 sm:p-6 space-y-3">
-          {embedUrl && videoId ? (
-            <YoutubeFacade
-              videoId={videoId}
-              embedUrl={embedUrl}
+          {videoUrl ? (
+            <VideoEmbed
               title={title}
+              url={videoUrl}
+              platform={(videoPlatform as "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null) ?? null}
+              embedUrl={videoEmbedUrl}
+              thumbnailUrl={videoThumb}
+              watchLabel={t("watchOn")}
             />
           ) : (
             <div className="rounded-lg border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
               {t("noVideo")}
             </div>
+          )}
+
+          {videoUrl && (
+            <p className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
+                <span className="rounded-sm border border-outline px-1.5 py-0.5 font-mono uppercase tracking-wide text-[10px] text-steel">
+                  {videoPlatform ? videoPlatformLabel(videoPlatform as "youtube" | "instagram" | "tiktok" | "facebook" | "x") : "Video"}
+                </span>
+                <a
+                  href={videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-1 hover:text-steel"
+                >
+                  {t("openSource")}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </span>
+            </p>
           )}
 
           {trick.video_credit_name && (

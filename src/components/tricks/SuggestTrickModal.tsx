@@ -22,7 +22,7 @@ export function SuggestTrickModal({
   const [category, setCategory] = useState<TrickCategoryKey>("basic");
   const [descriptionEn, setDescriptionEn] = useState("");
   const [descriptionVi, setDescriptionVi] = useState("");
-  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [videoCreditName, setVideoCreditName] = useState("");
   const [videoCreditUrl, setVideoCreditUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,7 +47,8 @@ export function SuggestTrickModal({
           category,
           descriptionEn,
           descriptionVi,
-          youtubeUrl,
+          youtubeUrl: videoUrl,
+          videoUrl,
           videoCreditName,
           videoCreditUrl,
         }),
@@ -58,7 +59,7 @@ export function SuggestTrickModal({
         setNameVi("");
         setDescriptionEn("");
         setDescriptionVi("");
-        setYoutubeUrl("");
+        setVideoUrl("");
         setVideoCreditName("");
         setVideoCreditUrl("");
       } else {
@@ -176,9 +177,9 @@ export function SuggestTrickModal({
               <Label htmlFor="sug-yt">{t("suggest.youtubeUrl")}</Label>
               <Input
                 id="sug-yt"
-                placeholder="https://www.youtube.com/watch?v=..."
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
+                placeholder="https://youtube.com/... | instagram.com/reel/... | tiktok.com/... | facebook.com/... | x.com/..."
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
               />
             </div>
 

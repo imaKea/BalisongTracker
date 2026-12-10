@@ -33,6 +33,8 @@ export interface TrickListItem {
   name_vi: string;
   category: TrickCategoryKey;
   youtube_url: string | null;
+  video_url?: string | null;
+  video_platform?: string | null;
   image_url: string | null;
   sort_order: number;
 }
@@ -210,7 +212,8 @@ export function TrickLibraryClient({
           {filtered.map((trick) => {
             const name = locale === "vi" ? trick.name_vi : trick.name_en;
             const prog = progressMap[trick.id];
-            const ytId = extractYoutubeId(trick.youtube_url);
+            const videoRef = trick.video_url || trick.youtube_url;
+            const ytId = extractYoutubeId(videoRef);
             const thumbUrl =
               trick.image_url ||
               (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null);
@@ -230,7 +233,7 @@ export function TrickLibraryClient({
                         <Sparkles className="h-7 w-7 text-steel" />
                       </div>
                     )}
-                    {trick.youtube_url && (
+                    {(trick.video_url || trick.youtube_url) && (
                       <span className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/80 text-steel backdrop-blur">
                         <PlayCircle className="h-4 w-4" />
                       </span>
@@ -276,7 +279,7 @@ export function TrickLibraryClient({
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {trick.youtube_url && (
+                  {(trick.video_url || trick.youtube_url) && (
                     <PlayCircle className="h-4 w-4 text-steel" />
                   )}
                   {prog && (

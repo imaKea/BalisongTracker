@@ -27,7 +27,7 @@ export default async function AdminTricksPage({
       admin
         .from("tricks")
         .select(
-          "id, slug, name_en, name_vi, category, description_en, description_vi, youtube_url, video_credit_name, video_credit_url, sort_order, status"
+          "id, slug, name_en, name_vi, category, description_en, description_vi, youtube_url, video_url, video_platform, video_embed_url, video_credit_name, video_credit_url, sort_order, status"
         )
         .is("deleted_at", null)
         .order("category", { ascending: true })

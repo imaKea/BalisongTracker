@@ -89,6 +89,9 @@ export async function POST(request: Request) {
             description_en: r.descriptionEn,
             description_vi: r.descriptionVi,
             youtube_url: r.youtubeUrl,
+            video_url: r.videoUrl,
+            video_platform: r.videoPlatform,
+            video_embed_url: r.videoEmbedUrl,
             video_credit_name: r.videoCreditName,
             image_url: r.imageUrl,
             sort_order: r.sortOrder,
@@ -130,6 +133,12 @@ export async function POST(request: Request) {
             updatePayload.description_vi = r.descriptionVi;
           if (overwriteAll || r.youtubeUrl)
             updatePayload.youtube_url = r.youtubeUrl;
+          if (overwriteAll || r.videoUrl)
+            updatePayload.video_url = r.videoUrl;
+          if (overwriteAll || r.videoPlatform)
+            updatePayload.video_platform = r.videoPlatform;
+          if (overwriteAll || r.videoEmbedUrl)
+            updatePayload.video_embed_url = r.videoEmbedUrl;
           if (overwriteAll || r.videoCreditName)
             updatePayload.video_credit_name = r.videoCreditName;
           if (overwriteAll || r.imageUrl)
