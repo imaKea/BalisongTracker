@@ -4,7 +4,8 @@ import {
   Bricolage_Grotesque,
   JetBrains_Mono,
 } from "next/font/google";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -13,7 +14,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { BackgroundFX } from "@/components/layout/BackgroundFX";
 import { Footer } from "@/components/layout/Footer";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
-import { getCurrentUserAndProfile } from "@/lib/auth/session";
+import { getCurrentUserAndProfile, needsOnboarding } from "@/lib/auth/session";
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
@@ -71,6 +72,18 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages();
   const { userId, profile } = await getCurrentUserAndProfile();
+
+  // Onboarding gate (authorization belongs in server components, not proxy).
+  // Exempt pages let a new user finish onboarding or read legal terms.
+  const pathname = (await headers()).get("x-pathname") || "";
+  const onboardingExempt = ["/onboarding", "/legal", "/login"];
+  if (
+    userId &&
+    needsOnboarding(profile) &&
+    !onboardingExempt.some((seg) => pathname.startsWith(seg))
+  ) {
+    redirect(`/${locale}/onboarding`);
+  }
 
   return (
     <html

@@ -1,18 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
-import { createServerClient } from "@supabase/ssr";
 import { routing } from "@/i18n/routing";
-import { needsOnboarding } from "@/lib/auth/session";
 
+/**
+ * Lightweight edge layer. Allowed work ONLY:
+ *  - locale negotiation for next-intl
+ *  - noindex headers on every response
+ *  - a cheap session-cookie presence check for protected path prefixes
+ *  - forwarding `x-pathname` to server components
+ *
+ * NO database queries, role lookups, heavy crypto, external calls or image
+ * processing here. Authorization and the onboarding gate live in server
+ * layouts/components (see `src/app/[locale]/layout.tsx`) and in RLS.
+ */
 const intlMiddleware = createIntlMiddleware(routing);
 
-const PROTECTED_SEGMENTS = ["/account", "/onboarding", "/admin"];
-const ONBOARDING_EXEMPT_SEGMENTS = ["/onboarding", "/legal", "/login"];
-
-function extractLocale(pathname: string): "en" | "vi" {
-  const seg = pathname.split("/")[1];
-  return seg === "vi" ? "vi" : "en";
-}
+const PROTECTED_SEGMENTS = ["/account", "/onboarding", "/admin", "/marketplace/new"];
+const NOINDEX = "noindex, nofollow, noarchive";
 
 function stripLocale(pathname: string): string {
   const match = pathname.match(/^\/(en|vi)(\/.*)?$/);
@@ -22,86 +26,29 @@ function stripLocale(pathname: string): string {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip intl middleware for API routes
-  if (pathname.startsWith("/api")) {
-    const res = NextResponse.next();
-    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-    return res;
-  }
-
+  // Tiny header read by the server layout for the onboarding gate.
+  request.headers.set("x-pathname", pathname);
   const response = intlMiddleware(request);
-  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  response.headers.set("X-Robots-Tag", NOINDEX);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    return response;
-  }
-
-  const locale = extractLocale(pathname);
   const pathWithoutLocale = stripLocale(pathname);
-
   const isProtected = PROTECTED_SEGMENTS.some((seg) =>
     pathWithoutLocale.startsWith(seg)
   );
+  if (!isProtected) return response;
 
-  // Fast-path: anonymous requests need no Supabase round trips
   const hasAuthCookie = request.cookies
     .getAll()
     .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
-
   if (!hasAuthCookie) {
-    if (isProtected) {
-      const loginUrl = new URL(`/${locale}/login`, request.url);
-      return NextResponse.redirect(loginUrl);
-    }
-    return response;
-  }
-
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          request.cookies.set(name, value);
-          response.cookies.set(name, value, options);
-        });
-      },
-    },
-  });
-
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  const userId = typeof claims?.sub === "string" ? claims.sub : null;
-
-  if (!userId && isProtected) {
-    const loginUrl = new URL(`/${locale}/login`, request.url);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (userId) {
-    const isExempt = ONBOARDING_EXEMPT_SEGMENTS.some((seg) =>
-      pathWithoutLocale.startsWith(seg)
-    );
-    if (!isExempt) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name, is_18_plus, accepted_terms_at")
-        .eq("id", userId)
-        .maybeSingle();
-
-      if (needsOnboarding(profile)) {
-        const onboardingUrl = new URL(`/${locale}/onboarding`, request.url);
-        return NextResponse.redirect(onboardingUrl);
-      }
-    }
+    const locale = pathname.startsWith("/vi") ? "vi" : "en";
+    return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // Skip static files, images, fonts, manifest, service worker, _next assets.
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
 };
