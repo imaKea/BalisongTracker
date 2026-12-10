@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase/server";
 import { reportSchema } from "@/lib/validations/phase4";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizeText } from "@/lib/utils";
@@ -27,6 +27,12 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "invalidInput" }, { status: 400 });
   }
+
+  const admin = createAdminSupabaseClient();
+  if (!admin) return NextResponse.json({ error: "serverError" }, { status: 500 });
+  const targetTable = { listing: "listings", review: "reviews", profile: "profiles", trick: "tricks" }[parsed.data.targetType];
+  const { data: target } = await admin.from(targetTable).select("id").eq("id", parsed.data.targetId).maybeSingle();
+  if (!target) return NextResponse.json({ error: "targetNotFound" }, { status: 404 });
 
   const { error } = await supabase.from("reports").insert({
     reporter_id: user.id,

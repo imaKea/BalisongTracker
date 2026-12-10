@@ -1,5 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/auth/session";
 import {
   MarketplaceClient,
@@ -19,6 +19,16 @@ export default async function MarketplacePage({
   let listings: MarketplaceListingItem[] = [];
 
   if (supabase) {
+    const admin = createAdminSupabaseClient();
+    if (admin) {
+      await admin
+        .from("listings")
+        .update({ status: "expired" })
+        .in("status", ["active", "pending"])
+        .is("deleted_at", null)
+        .lte("expires_at", new Date().toISOString());
+    }
+
     const { data } = await supabase
       .from("listings")
       .select(
