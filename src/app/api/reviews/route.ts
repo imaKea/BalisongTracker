@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const { listingId, rating, comment } = parsed.data;
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, status, seller_id, buyer_id")
+    .select("id, status, seller_id, buyer_id, buyer_confirmed")
     .eq("id", listingId)
     .maybeSingle();
 
@@ -42,6 +42,7 @@ export async function POST(request: Request) {
       listingStatus: listing.status,
       sellerId: listing.seller_id,
       buyerId: listing.buyer_id,
+      buyerConfirmed: listing.buyer_confirmed,
       currentUserId: user.id,
     })
   ) {
@@ -90,7 +91,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "invalidInput" }, { status: 400 });
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("reviews")
     .update({
       reply: sanitizeText(parsed.data.reply),
@@ -98,10 +99,15 @@ export async function PATCH(request: Request) {
     })
     .eq("id", parsed.data.reviewId)
     .eq("reviewee_id", user.id)
-    .is("reply", null);
+    .is("reply", null)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: "failed" }, { status: 400 });
+  }
+  if (!data) {
+    return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true });

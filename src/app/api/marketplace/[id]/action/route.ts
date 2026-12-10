@@ -6,7 +6,7 @@ import {
 } from "@/lib/supabase/server";
 
 const actionSchema = z.object({
-  action: z.enum(["mark_sold", "renew", "delete"]),
+  action: z.enum(["mark_sold", "confirm_purchase", "renew", "delete"]),
   buyerUsername: z.string().trim().optional(),
 });
 
@@ -30,12 +30,12 @@ export async function POST(
 
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, seller_id")
+    .select("id, seller_id, buyer_id, buyer_confirmed, status")
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
 
-  if (!listing || listing.seller_id !== user.id) {
+  if (!listing) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -47,7 +47,33 @@ export async function POST(
 
   const { action, buyerUsername } = parsed.data;
 
+  if (action === "confirm_purchase") {
+    if (
+      listing.status !== "sold" ||
+      listing.buyer_id !== user.id ||
+      listing.buyer_confirmed
+    ) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    const { error } = await admin
+      .from("listings")
+      .update({ buyer_confirmed: true })
+      .eq("id", id)
+      .eq("buyer_id", user.id);
+    if (error) {
+      return NextResponse.json({ error: "failed" }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  if (listing.seller_id !== user.id) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   if (action === "mark_sold") {
+    if (listing.status !== "active" && listing.status !== "pending") {
+      return NextResponse.json({ error: "invalidState" }, { status: 409 });
+    }
     let buyerId: string | null = null;
     if (buyerUsername) {
       const { data: buyer } = await admin
@@ -59,17 +85,26 @@ export async function POST(
       if (!buyer) {
         return NextResponse.json({ error: "buyerNotFound" }, { status: 404 });
       }
+      if (buyer.id === user.id) {
+        return NextResponse.json({ error: "invalidBuyer" }, { status: 400 });
+      }
       buyerId = buyer.id;
     }
 
-    await supabase
+    const { error } = await supabase
       .from("listings")
       .update({
         status: "sold",
         buyer_id: buyerId,
+        buyer_confirmed: false,
         sold_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("seller_id", user.id);
+
+    if (error) {
+      return NextResponse.json({ error: "failed" }, { status: 500 });
+    }
 
     return NextResponse.json({ ok: true });
   }
@@ -87,7 +122,13 @@ export async function POST(
 
     await supabase
       .from("listings")
-      .update({ status: "active", expires_at: nextExpiry })
+      .update({
+        status: "active",
+        buyer_id: null,
+        buyer_confirmed: false,
+        sold_at: null,
+        expires_at: nextExpiry,
+      })
       .eq("id", id);
 
     return NextResponse.json({ ok: true });

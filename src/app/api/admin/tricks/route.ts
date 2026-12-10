@@ -210,24 +210,33 @@ export async function POST(request: Request) {
     });
   }
 
-  // Sync prerequisites and related
+  // Sync prerequisites and related only when explicitly provided.
+  // (Admin edit form currently omits these fields; defaulting missing to []
+  // would wipe existing relations on every edit.)
   if (trickId) {
-    await admin.from("trick_prerequisites").delete().eq("trick_id", trickId);
-    if (d.prerequisiteIds.length > 0) {
-      await admin.from("trick_prerequisites").insert(
-        d.prerequisiteIds
-          .filter((pid) => pid !== trickId)
-          .map((pid) => ({ trick_id: trickId!, prerequisite_id: pid }))
-      );
+    const hasPrereqs = Object.prototype.hasOwnProperty.call(body, "prerequisiteIds");
+    const hasRelated = Object.prototype.hasOwnProperty.call(body, "relatedIds");
+
+    if (hasPrereqs) {
+      await admin.from("trick_prerequisites").delete().eq("trick_id", trickId);
+      if (d.prerequisiteIds.length > 0) {
+        await admin.from("trick_prerequisites").insert(
+          d.prerequisiteIds
+            .filter((pid) => pid !== trickId)
+            .map((pid) => ({ trick_id: trickId!, prerequisite_id: pid }))
+        );
+      }
     }
 
-    await admin.from("trick_related").delete().eq("trick_id", trickId);
-    if (d.relatedIds.length > 0) {
-      await admin.from("trick_related").insert(
-        d.relatedIds
-          .filter((rid) => rid !== trickId)
-          .map((rid) => ({ trick_id: trickId!, related_id: rid }))
-      );
+    if (hasRelated) {
+      await admin.from("trick_related").delete().eq("trick_id", trickId);
+      if (d.relatedIds.length > 0) {
+        await admin.from("trick_related").insert(
+          d.relatedIds
+            .filter((rid) => rid !== trickId)
+            .map((rid) => ({ trick_id: trickId!, related_id: rid }))
+        );
+      }
     }
   }
 
