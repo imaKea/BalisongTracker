@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { onboardingSchema } from "@/lib/validations/auth";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
@@ -25,6 +25,15 @@ export async function POST(request: Request) {
     }
 
     const { displayName, countryCode, preferredLanguage } = parsed.data;
+    // onboardingSchema already requires confirmAgeAndTerms === true.
+    // is_18_plus / accepted_terms_at are privileged columns: only admins or
+    // the service_role server client may write them (see
+    // guard_profile_privileged_fields), so onboarding writes through the
+    // admin client after the terms confirmation above has been validated.
+    const admin = createAdminSupabaseClient();
+    if (!admin) {
+      return NextResponse.json({ error: "generic" }, { status: 500 });
+    }
 
     // Check uniqueness (case-insensitive)
     const { data: existing } = await supabase
@@ -39,7 +48,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "nameTaken" }, { status: 409 });
     }
 
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from("profiles")
       .update({
         display_name: displayName,

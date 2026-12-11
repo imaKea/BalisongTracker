@@ -32,12 +32,13 @@ export async function POST(request: Request) {
   const { listingId, rating, comment } = parsed.data;
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, status, seller_id, buyer_id, buyer_confirmed")
+    .select("id, status, seller_id, buyer_id, buyer_confirmed, deleted_at")
     .eq("id", listingId)
     .maybeSingle();
 
   if (
     !listing ||
+    listing.deleted_at ||
     !canLeaveReview({
       listingStatus: listing.status,
       sellerId: listing.seller_id,

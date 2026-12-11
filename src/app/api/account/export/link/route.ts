@@ -38,7 +38,9 @@ export async function POST() {
   const { data: signed } = await admin.storage.from("account-exports").createSignedUrl(path, EXPIRY_SECONDS);
   if (!signed) return NextResponse.json({ error: "failed" }, { status: 500 });
 
-  await supabase.from("account_requests").insert({ user_id: user.id, kind: "export", status: "completed", download_path: path, completed_at: new Date().toISOString() });
+  // Completion state is server-assigned (guard_account_request_insert_state
+  // requires user-created requests to start pending), so record via admin.
+  await admin.from("account_requests").insert({ user_id: user.id, kind: "export", status: "completed", download_path: path, completed_at: new Date().toISOString() });
 
   return NextResponse.json({ ok: true, url: signed.signedUrl, expires_in: EXPIRY_SECONDS });
 }

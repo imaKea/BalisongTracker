@@ -1,5 +1,5 @@
 ﻿import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -189,7 +189,12 @@ export async function DELETE(request: Request) {
     if (!id) return NextResponse.json({ error: "missingPostId" }, { status: 400 });
     const { data: post } = await supabase.from("community_posts").select("author_id").eq("id", id).single();
     if (!post || post.author_id !== user.id) return NextResponse.json({ error: "unauthorized" }, { status: 403 });
-    const { error } = await supabase.from("community_posts").update({ deleted_at: new Date().toISOString(), status: "hidden" }).eq("id", id);
+    // Soft-delete (hidden + deleted_at) is a moderation-style transition that
+    // authors may only perform through this authorized route; direct REST
+    // writes to those columns are blocked at the database level.
+    const admin = createAdminSupabaseClient();
+    if (!admin) return NextResponse.json({ error: "serverError" }, { status: 500 });
+    const { error } = await admin.from("community_posts").update({ deleted_at: new Date().toISOString(), status: "hidden" }).eq("id", id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ ok: true });
   } catch {

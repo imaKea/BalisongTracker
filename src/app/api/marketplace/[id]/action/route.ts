@@ -95,7 +95,9 @@ export async function POST(
       buyerId = buyer.id;
     }
 
-    const { error } = await supabase
+    // Buyer/sale state is server-assigned (guard_listing_fields), so this
+    // validated transition writes through the service_role client.
+    const { error } = await admin
       .from("listings")
       .update({
         status: "active",
@@ -137,7 +139,7 @@ export async function POST(
       Date.now() + days * 24 * 60 * 60 * 1000
     ).toISOString();
 
-    await supabase
+    await admin
       .from("listings")
       .update({
         status: "active",
@@ -165,7 +167,7 @@ export async function POST(
     await admin.storage.from("listings").remove(paths);
   }
 
-  await supabase
+  await admin
     .from("listings")
     .update({ deleted_at: new Date().toISOString(), status: "hidden" })
     .eq("id", id);
