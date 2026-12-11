@@ -45,7 +45,7 @@ export function ImportHistoryClient({ batches }: { batches: ImportBatchRow[] }) 
       <h1 className="display-section text-foreground">Import History</h1>
       {batches.length === 0 ? (
         <Card>
-          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+          <CardContent className="py-8 pt-8 text-center text-sm text-muted-foreground">
             No imports yet.
           </CardContent>
         </Card>
@@ -53,7 +53,7 @@ export function ImportHistoryClient({ batches }: { batches: ImportBatchRow[] }) 
         <div className="space-y-3">
           {batches.map((b) => (
             <Card key={b.id}>
-              <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <CardContent className="p-4 pt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary">{b.source_type}</Badge>

@@ -70,6 +70,10 @@ export function TrickLibraryClient({
   const [view, setView] = useState<"grid" | "list">("grid");
 
   const activeCategoryObj = categories.find((c) => c.key === selectedCategory);
+  const categoryName = (key: string) => {
+    const cat = categories.find((c) => c.key === key);
+    return cat ? (locale === "vi" ? cat.name_vi : cat.name_en) : key;
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -245,7 +249,7 @@ export function TrickLibraryClient({
                     </h2>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant="secondary" className="capitalize">
-                        {trick.category}
+                        {categoryName(trick.category)}
                       </Badge>
                       {prog && (
                         <Badge variant={PROGRESS_BADGE_VARIANT[prog]}>
@@ -272,7 +276,7 @@ export function TrickLibraryClient({
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <Badge variant="secondary" className="shrink-0 capitalize">
-                    {trick.category}
+                    {categoryName(trick.category)}
                   </Badge>
                   <span className="truncate font-display text-[0.9375rem] font-semibold">
                     {name}

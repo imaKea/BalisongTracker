@@ -76,17 +76,19 @@ export function NewListingForm({
       const data = await res.json();
 
       if (!res.ok) {
+        console.error("[NewListingForm] publish failed", data);
         if (data.error === "accountTooNew") {
           setErrorMsg(t("form.delayError", { days: data.delayDays ?? 3 }));
         } else {
-          setErrorMsg(data.error || "Failed to publish listing");
+          setErrorMsg(data.error || data.message || "Failed to publish listing");
         }
       } else if (data.status === "pending") {
         setPendingNotice(true);
       } else {
         router.push(`/marketplace/${data.id}`);
       }
-    } catch {
+    } catch (err) {
+      console.error("[NewListingForm] submit error", err);
       setErrorMsg("Failed to publish listing");
     } finally {
       setLoading(false);
@@ -96,7 +98,7 @@ export function NewListingForm({
   if (pendingNotice) {
     return (
       <Card>
-        <CardContent className="p-8 text-center space-y-4">
+        <CardContent className="p-8 pt-8 text-center space-y-4">
           <p className="font-medium text-warning">{t("form.pendingNotice")}</p>
           <Button onClick={() => router.push("/marketplace")}>
             {t("backToMarket")}
@@ -311,6 +313,7 @@ export function NewListingForm({
             <span className="leading-relaxed">{t("form.confirmRules")}</span>
           </label>
 
+          {errorMsg && <p className="text-sm text-danger">{errorMsg}</p>}
           <Button type="submit" size="lg" disabled={loading}>
             {loading ? t("form.submitting") : t("form.submit")}
           </Button>

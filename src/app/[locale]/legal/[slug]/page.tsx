@@ -70,7 +70,7 @@ export default async function LegalPage({
           </div>
 
           <Card>
-            <CardContent className="p-6 sm:p-8">
+            <CardContent className="p-6 pt-6 sm:p-8 sm:pt-8">
               <MarkdownContent content={content} />
             </CardContent>
           </Card>

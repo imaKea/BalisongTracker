@@ -35,13 +35,13 @@ export default async function GuidePage({
       </div>
 
       <Card>
-        <CardContent className="p-6 sm:p-8">
+        <CardContent className="p-6 pt-6 sm:p-8 sm:pt-8">
           <MarkdownContent content={content} />
         </CardContent>
       </Card>
 
       <Card className="border-steel/30 bg-primary/5">
-        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col gap-4 p-6 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold text-foreground">
               {t("nextStepsTitle")}

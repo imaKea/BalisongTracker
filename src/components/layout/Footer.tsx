@@ -65,6 +65,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/community" className="transition-colors hover:text-steel">
+                  {tNav("community")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/members" className="transition-colors hover:text-steel">
+                  {tNav("members")}
+                </Link>
+              </li>
+              <li>
                 <Link href="/guide" className="transition-colors hover:text-steel">
                   {tNav("guide")}
                 </Link>
@@ -101,7 +111,7 @@ export function Footer() {
             © {new Date().getFullYear()} {tBrand("name")}
           </p>
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.12em]">
-            18+ · EN / VI · Community only
+            {t("bottomLine")}
           </p>
         </div>
       </div>

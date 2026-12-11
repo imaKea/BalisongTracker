@@ -22,7 +22,7 @@ export function MobileTabBar({ isAuthenticated }: { isAuthenticated: boolean }) 
 
   return (
     <nav
-      aria-label="Mobile bottom navigation"
+      aria-label={t("mobileNav")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-outline bg-surface/95 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <div className="grid h-16 grid-cols-5">

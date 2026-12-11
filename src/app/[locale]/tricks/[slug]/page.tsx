@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
+import { TrickComments } from "@/components/tricks/TrickComments";
+import { SaveResourceButton } from "@/components/ui/SaveResourceButton";
 
 interface LinkedTrick {
   id: string;
@@ -140,9 +142,12 @@ export default async function TrickDetailPage({
       <div className="space-y-3">
         <span className="eyebrow">{t("title")}</span>
         <Badge variant="secondary" className="uppercase">
-          {trick.category}
+          {t(`categories.${trick.category}`)}
         </Badge>
-        <h1 className="display-page text-foreground">{title}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="display-page text-foreground">{title}</h1>
+          {userId ? <SaveResourceButton resourceType="trick" resourceId={trick.id} /> : null}
+        </div>
       </div>
 
       {/* Progress Tracker */}
@@ -175,12 +180,12 @@ export default async function TrickDetailPage({
 
       {/* Video */}
       <Card>
-        <CardContent className="p-4 sm:p-6 space-y-3">
+        <CardContent className="p-4 pt-4 sm:p-6 sm:pt-6 space-y-3">
           {videoUrl ? (
             <VideoEmbed
               title={title}
               url={videoUrl}
-              platform={(videoPlatform as "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null) ?? null}
+              platform={(videoPlatform as import("@/lib/video").VideoPlatform | null) ?? null}
               embedUrl={videoEmbedUrl}
               thumbnailUrl={videoThumb}
               watchLabel={t("watchOn")}
@@ -195,7 +200,7 @@ export default async function TrickDetailPage({
             <p className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-2">
                 <span className="rounded-sm border border-outline px-1.5 py-0.5 font-mono uppercase tracking-wide text-[10px] text-steel">
-                  {videoPlatform ? videoPlatformLabel(videoPlatform as "youtube" | "instagram" | "tiktok" | "facebook" | "x") : "Video"}
+                  {videoPlatform ? videoPlatformLabel(videoPlatform as import("@/lib/video").VideoPlatform) : "Video"}
                 </span>
                 <a
                   href={videoUrl}
@@ -314,6 +319,11 @@ export default async function TrickDetailPage({
           </div>
         </section>
       )}
+
+      <TrickComments trickId={trick.id} currentUserId={userId} />
     </div>
   );
 }
+
+
+

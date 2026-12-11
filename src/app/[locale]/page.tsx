@@ -163,6 +163,7 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
+  const tTricks = await getTranslations("tricks");
 
   const [newestTricks, featuredBalisongs, newestListings] = await Promise.all([
     getCachedHomepageTricks(),
@@ -344,7 +345,7 @@ export default async function HomePage({
                         </h3>
                         <div className="flex items-center justify-between gap-2">
                           <Badge variant="secondary" className="capitalize">
-                            {trick.category}
+                            {tTricks(`categories.${trick.category}`)}
                           </Badge>
                           <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-steel" />
                         </div>

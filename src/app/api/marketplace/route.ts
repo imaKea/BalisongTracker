@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       Date.now() + expiryDays * 24 * 60 * 60 * 1000
     ).toISOString();
 
-    const { data: listing, error: insertError } = await supabase
+    const { data: listing, error: insertError } = await admin
       .from("listings")
       .insert({
         seller_id: user.id,
@@ -132,7 +132,8 @@ export async function POST(request: Request) {
       .single();
 
     if (insertError || !listing) {
-      return NextResponse.json({ error: "failed" }, { status: 500 });
+      console.error("[marketplace] insert listing failed", insertError);
+      return NextResponse.json({ error: insertError?.message || "failed" }, { status: 500 });
     }
 
     // Notify users who have this balisong in their wishlist

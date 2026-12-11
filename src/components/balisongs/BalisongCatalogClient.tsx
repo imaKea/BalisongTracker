@@ -121,7 +121,7 @@ export function BalisongCatalogClient({
       </div>
 
       {/* Filter Bar */}
-      <div className="shell-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-7">
+      <div className="shell-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative lg:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input

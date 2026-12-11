@@ -217,7 +217,7 @@ export function AccountClient({
       ) : tab === "profile" ? (
         <div className="space-y-6">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-6 pt-6">
               <form onSubmit={handleSaveProfile} className="space-y-4">
                 <div className="flex items-center gap-4">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-outline bg-surface-raised">

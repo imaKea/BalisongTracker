@@ -140,7 +140,7 @@ export function TrashClient({
 
       {items.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          <CardContent className="py-10 pt-10 text-center text-sm text-muted-foreground">
             {t("empty")}
           </CardContent>
         </Card>

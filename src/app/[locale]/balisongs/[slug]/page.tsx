@@ -3,6 +3,8 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getCurrentUserAndProfile } from "@/lib/auth/session";
+import { BalisongRatings } from "@/components/balisongs/BalisongRatings";
+import { SaveResourceButton } from "@/components/ui/SaveResourceButton";
 import { BalisongGallery } from "@/components/balisongs/BalisongGallery";
 import { QuickAddCollection } from "@/components/balisongs/QuickAddCollection";
 import { CollapsibleDescription } from "@/components/content/CollapsibleDescription";
@@ -106,7 +108,10 @@ export default async function BalisongDetailPage({
 
           <div>
             <p className="eyebrow">{brand?.name || "—"}</p>
-            <h1 className="display-page mt-1.5 text-foreground">{item.name}</h1>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h1 className="display-page mt-1.5 text-foreground">{item.name}</h1>
+              {userId ? <SaveResourceButton resourceType="balisong" resourceId={item.id} /> : null}
+            </div>
             {item.is_clone && item.clone_of_text && (
               <p className="mt-1 text-sm text-danger">
                 {t("cloneOf", { model: item.clone_of_text })}
@@ -237,6 +242,7 @@ export default async function BalisongDetailPage({
           </CardContent>
         </Card>
       )}
+      <BalisongRatings balisongId={item.id} currentUserId={userId} />
     </div>
   );
 }

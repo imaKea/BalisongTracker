@@ -52,6 +52,23 @@ export const updateAccountProfileSchema = z.object({
   bio: z.string().trim().max(3000).optional().default(""),
   showCollection: z.boolean(),
   showTrickProgress: z.boolean(),
+  username: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_-]{3,24}$/, "usernameRequired")
+    .optional()
+    .default(""),
+  showBio: z.boolean().optional(),
+  showCountry: z.boolean().optional(),
+  showActivity: z.boolean().optional(),
+  showFollowers: z.boolean().optional(),
+  showFollowing: z.boolean().optional(),
+  socialLinks: z.array(z.object({
+    label: z.string().trim().max(40),
+    url: z.string().trim().url().max(300),
+  })).max(5).optional().default([]),
+  coverUrl: z.string().trim().url().max(500).optional().or(z.literal("")),
+  showSocialLinks: z.boolean().optional(),
 });
 
 export const adminTrickSchema = suggestTrickSchema.extend({

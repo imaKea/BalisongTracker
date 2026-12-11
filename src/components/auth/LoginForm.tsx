@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,11 +14,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Lock, UserPlus } from "lucide-react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "register";
 
 export function LoginForm() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const router = useRouter();
 
   const [mode, setMode] = useState<Mode>("login");
@@ -27,12 +29,25 @@ export function LoginForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
 
   function switchMode(next: Mode) {
     setMode(next);
     setPassword("");
     setConfirmPassword("");
     setErrorKey(null);
+    setResetMsg(null);
+  }
+
+  async function handleForgotPassword() {
+    setErrorKey(null);
+    setResetMsg(null);
+    if (!email) { setErrorKey("invalidCredentials"); return; }
+    const supabase = createBrowserSupabaseClient();
+    const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/${window.location.pathname.split('/')[1] || 'en'}/reset-password` : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.toLowerCase().trim(), { redirectTo });
+    if (error) { setErrorKey(error.message || "generic"); return; }
+    setResetMsg(locale === "vi" ? "Đã gửi email đặt lại mật khẩu. Kiểm tra hộp thư." : "Password reset email sent. Check your inbox.");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -88,7 +103,7 @@ export function LoginForm() {
             role="alert"
             className="rounded-lg border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
           >
-            {t(`errors.${errorKey}` as Parameters<typeof t>[0])}
+            {errorKey.includes(" ") ? errorKey : t(`errors.${errorKey}` as Parameters<typeof t>[0])}
           </div>
         )}
 
@@ -132,7 +147,14 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="auth-password">{t("passwordLabel")}</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="auth-password">{t("passwordLabel")}</Label>
+              {mode === "login" && (
+                <button type="button" onClick={handleForgotPassword} className="text-xs text-primary hover:underline">
+                  {t("forgotPassword")}
+                </button>
+              )}
+            </div>
             <Input
               id="auth-password"
               type="password"
@@ -145,6 +167,11 @@ export function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+          {resetMsg && (
+            <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-sm text-foreground">
+              {resetMsg}
+            </div>
+          )}
 
           {mode === "register" && (
             <div className="space-y-2">

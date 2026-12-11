@@ -128,15 +128,16 @@ export function MarketplaceClient({
         </select>
 
         <select
+          aria-label={t("clones.all")}
           value={cloneFilter}
           onChange={(e) =>
             setCloneFilter(e.target.value as "all" | "genuine" | "clone")
           }
           className="select-field"
         >
-          <option value="all">All (Auth &amp; Clone)</option>
-          <option value="genuine">Auth Only</option>
-          <option value="clone">Clones Only</option>
+          <option value="all">{t("clones.all")}</option>
+          <option value="genuine">{t("clones.genuine")}</option>
+          <option value="clone">{t("clones.clone")}</option>
         </select>
 
         <select

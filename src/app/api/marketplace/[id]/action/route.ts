@@ -54,16 +54,13 @@ export async function POST(
   const { action, buyerUsername } = parsed.data;
 
   if (action === "confirm_purchase") {
-    if (
-      listing.status !== "sold" ||
-      listing.buyer_id !== user.id ||
-      listing.buyer_confirmed
-    ) {
+    const canConfirm = (listing.status === "pending" || listing.status === "active" || (listing.status === "sold" && !listing.buyer_confirmed)) && listing.buyer_id === user.id && !listing.buyer_confirmed;
+    if (!canConfirm) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
     const { error } = await admin
       .from("listings")
-      .update({ buyer_confirmed: true })
+      .update({ buyer_confirmed: true, status: "sold", sold_at: new Date().toISOString() })
       .eq("id", id)
       .eq("buyer_id", user.id);
     if (error) {
@@ -77,7 +74,8 @@ export async function POST(
   }
 
   if (action === "mark_sold") {
-    if (listing.status !== "active" && listing.status !== "pending") {
+    const canSetBuyer = (listing.status === "sold" && !listing.buyer_id) || listing.status === "pending" || listing.status === "active";
+    if (!canSetBuyer) {
       return NextResponse.json({ error: "invalidState" }, { status: 409 });
     }
     let buyerId: string | null = null;
@@ -85,7 +83,7 @@ export async function POST(
       const { data: buyer } = await admin
         .from("profiles")
         .select("id")
-        .ilike("display_name", buyerUsername)
+        .or(`display_name.ilike.${buyerUsername},username.ilike.${buyerUsername}`)
         .is("deleted_at", null)
         .maybeSingle();
       if (!buyer) {
@@ -100,10 +98,10 @@ export async function POST(
     const { error } = await supabase
       .from("listings")
       .update({
-        status: "sold",
+        status: "active",
         buyer_id: buyerId,
         buyer_confirmed: false,
-        sold_at: new Date().toISOString(),
+        sold_at: null,
       })
       .eq("id", id)
       .eq("seller_id", user.id);
@@ -112,7 +110,20 @@ export async function POST(
       return NextResponse.json({ error: "failed" }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true });
+    if (buyerId) {
+      await admin.from("notifications").insert({
+        user_id: buyerId,
+        actor_id: user.id,
+        type: "marketplace",
+        title_vi: "Yêu cầu xác nhận mua hàng",
+        title_en: "Purchase confirmation request",
+        body_vi: "Người bán đã gửi yêu cầu xác nhận mua. Mở listing và bấm Confirm purchase để hoàn tất.",
+        body_en: "Seller sent a purchase confirmation request. Open the listing and confirm purchase to complete the sale.",
+        link_url: `/marketplace/${id}`,
+      });
+    }
+
+    return NextResponse.json({ ok: true, buyerSet: !!buyerId });
   }
 
   if (action === "renew") {

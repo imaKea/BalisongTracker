@@ -441,7 +441,7 @@ export function TrickImportClient({
           ))}
 
           <Card>
-            <CardContent className="p-4 flex flex-wrap items-center gap-4 text-sm">
+            <CardContent className="p-4 pt-4 flex flex-wrap items-center gap-4 text-sm">
               <label className="flex items-center gap-2 cursor-pointer">
                 <Checkbox
                   checked={fillDownCategory}

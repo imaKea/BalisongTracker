@@ -20,6 +20,6 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: example-public-anon-key
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: example-public-anon-key
           SUPABASE_SERVICE_ROLE_KEY: example-service-role-key
           NEXT_PUBLIC_SITE_URL: https://example.com

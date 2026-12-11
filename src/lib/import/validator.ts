@@ -1,4 +1,4 @@
-import {
+﻿import {
   cleanCellText,
   ensureUniqueSlug,
   generateSlug,
@@ -34,7 +34,7 @@ export interface PreviewRow {
   descriptionVi: string;
   youtubeUrl: string | null;
   videoUrl: string | null;
-  videoPlatform: "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null;
+  videoPlatform: import("@/lib/video").VideoPlatform | null;
   videoEmbedUrl: string | null;
   videoCreditName: string | null;
   imageUrl: string | null;
@@ -224,3 +224,4 @@ export function validateAndPreviewRows(params: {
 
   return preview;
 }
+

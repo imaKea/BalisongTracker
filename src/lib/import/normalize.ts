@@ -1,11 +1,11 @@
-import { parseVideoUrl } from "@/lib/video";
+﻿import { parseVideoUrl } from "@/lib/video";
 
 export function removeDiacritics(input: string): string {
   return input
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D");
+    .replace(/\u0111/g, "d")
+    .replace(/\u0110/g, "D");
 }
 
 export function cleanCellText(input: unknown, maxLength = 5000): string {
@@ -50,7 +50,7 @@ export function ensureUniqueSlug(
 
 export function normalizeVideoUrl(raw?: string | null): {
   url: string | null;
-  platform: "youtube" | "instagram" | "tiktok" | "facebook" | "x" | null;
+  platform: import("@/lib/video").VideoPlatform | null;
   embedUrl: string | null;
   warning: string | null;
 } {
@@ -81,3 +81,4 @@ export function normalizeYoutubeUrl(raw?: string | null): {
   const r = normalizeVideoUrl(raw);
   return { url: r.url, warning: r.warning };
 }
+

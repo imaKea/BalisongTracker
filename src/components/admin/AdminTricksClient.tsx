@@ -534,14 +534,14 @@ export function AdminTricksClient({
           )}
           {pendingTricks.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+              <CardContent className="py-8 pt-8 text-center text-sm text-muted-foreground">
                 No pending trick suggestions.
               </CardContent>
             </Card>
           ) : (
             pendingTricks.map((tr) => (
               <Card key={tr.id}>
-                <CardContent className="p-4 space-y-3">
+                <CardContent className="p-4 pt-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <Badge variant="secondary" className="uppercase mr-2">
