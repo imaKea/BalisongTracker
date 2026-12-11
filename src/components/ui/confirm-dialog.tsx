@@ -1,6 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 
@@ -13,6 +14,8 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   destructive?: boolean;
   loading?: boolean;
+  confirmDisabled?: boolean;
+  children?: ReactNode;
   onConfirm: () => void | Promise<void>;
 }
 
@@ -25,6 +28,8 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   destructive = false,
   loading = false,
+  confirmDisabled = false,
+  children,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -49,6 +54,7 @@ export function ConfirmDialog({
           <Dialog.Description className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {description}
           </Dialog.Description>
+          {children}
           <div className="mt-6 flex justify-end gap-2">
             <Button
               type="button"
@@ -62,7 +68,7 @@ export function ConfirmDialog({
               type="button"
               variant={destructive ? "destructive" : "default"}
               onClick={onConfirm}
-              disabled={loading}
+              disabled={loading || confirmDisabled}
             >
               {confirmLabel}
             </Button>

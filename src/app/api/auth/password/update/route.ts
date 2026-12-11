@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const passwordUpdateSchema = z.object({
@@ -19,9 +19,7 @@ export async function POST(request: Request) {
     }
     const { currentPassword, newPassword } = parsed.data;
 
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = getClientIp(request.headers);
     const ipLimit = await checkRateLimit(`password_change_ip:${ip}`, 5, 600);
     if (!ipLimit.allowed) {
       return NextResponse.json({ error: "rateLimited" }, { status: 429 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,7 @@ function json(body: Record<string, unknown>, status = 200) {
  * paused for inactivity. Rate limited and marked noindex.
  */
 export async function GET(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getClientIp(request.headers);
   const limit = await checkRateLimit(`health_ip:${ip}`, 60, 60);
   if (!limit.allowed) {
     return json({ ok: false, error: "rateLimited" }, 429);

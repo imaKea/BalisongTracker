@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { registerSchema } from "@/lib/validations/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 import { signInWithPassword } from "@/lib/auth/sign-in";
 import { needsOnboarding } from "@/lib/auth/session";
@@ -18,9 +18,7 @@ export async function POST(request: Request) {
     }
 
     const { email, password } = parsed.data;
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = getClientIp(request.headers);
 
     const ipLimit = await checkRateLimit(`register_ip:${ip}`, 10, 3600);
     const emailLimit = await checkRateLimit(

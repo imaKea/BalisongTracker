@@ -1,6 +1,10 @@
 ﻿import { NextResponse } from "next/server";
 import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  createCommunityPostSchema,
+  updateCommunityPostSchema,
+} from "@/lib/validations/community";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 async function blockedIds(supabase: SupabaseClient, userId: string) {
@@ -18,15 +22,6 @@ async function mutedIds(supabase: SupabaseClient, userId: string) {
 async function followingIds(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase.from("follows").select("following_id").eq("follower_id", userId);
   return (data ?? []).map((r) => r.following_id);
-}
-
-interface CreatePostData {
-  content: string;
-  excerpt?: string;
-  category?: string;
-  visibility?: "public" | "followers" | "private";
-  status?: "published" | "draft";
-  image_url?: string;
 }
 
 export async function GET(request: Request) {
@@ -122,11 +117,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json() as CreatePostData;
-
-    if (!body.content?.trim()) {
-      return NextResponse.json({ error: "contentRequired" }, { status: 400 });
+    const parsed = createCommunityPostSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "invalidInput" },
+        { status: 400 },
+      );
     }
+    const body = parsed.data;
 
     // Rate limit: 5 posts per 30 minutes per user
     const rl = await checkRateLimit(`post:${user.id}`, 5, 1800);
@@ -162,8 +160,14 @@ export async function PATCH(request: Request) {
     if (!supabase) return NextResponse.json({ error: "serverError" }, { status: 500 });
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    const body = await request.json() as { id?: string; content?: string; category?: string; visibility?: string; status?: string };
-    if (!body.id || !body.content?.trim()) return NextResponse.json({ error: "missingFields" }, { status: 400 });
+    const parsed = updateCommunityPostSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "invalidInput" },
+        { status: 400 },
+      );
+    }
+    const body = parsed.data;
     const { data: post } = await supabase.from("community_posts").select("author_id").eq("id", body.id).single();
     if (!post || post.author_id !== user.id) return NextResponse.json({ error: "unauthorized" }, { status: 403 });
     const patch: Record<string, unknown> = { content: body.content.trim(), excerpt: body.content.trim().substring(0, 100) };

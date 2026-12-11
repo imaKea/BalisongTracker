@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { loginSchema } from "@/lib/validations/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { signInWithPassword } from "@/lib/auth/sign-in";
 import { needsOnboarding } from "@/lib/auth/session";
 
@@ -16,9 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { email, password } = parsed.data;
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = getClientIp(request.headers);
 
     const ipLimit = await checkRateLimit(`login_ip:${ip}`, 30, 600);
     const emailLimit = await checkRateLimit(`login_email:${email}`, 10, 600);

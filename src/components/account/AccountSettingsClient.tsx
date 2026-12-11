@@ -4,16 +4,9 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-type SessionRow = {
-  id: string;
-  current?: boolean;
-  created_at?: string | null;
-  last_sign_in_at?: string | null;
-  user_agent?: string | null;
-  ip?: string | null;
-};
 
 type AccountRequest = {
   id: string;
@@ -29,8 +22,7 @@ export function AccountSettingsClient({ email, profileHandle }: { email: string 
   const tDanger = useTranslations("account.dangerZone");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sessions, setSessions] = useState<SessionRow[]>([]);
-  const [sessionsLoading, setSessionsLoading] = useState(true);
+  const [deletePassword, setDeletePassword] = useState("");
   const [requests, setRequests] = useState<AccountRequest[]>([]);
 
   async function loadRequests() {
@@ -42,34 +34,13 @@ export function AccountSettingsClient({ email, profileHandle }: { email: string 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [sRes, rRes] = await Promise.all([
-        fetch("/api/account/sessions", { cache: "no-store" }),
-        fetch("/api/account/requests", { cache: "no-store" }),
-      ]);
-      const [s, r] = await Promise.all([
-        sRes.json().catch(() => null),
-        rRes.json().catch(() => null),
-      ]);
+      const res = await fetch("/api/account/requests", { cache: "no-store" });
+      const r = await res.json().catch(() => null);
       if (cancelled) return;
-      if (Array.isArray(s?.sessions)) setSessions(s.sessions);
-      if (rRes.ok && Array.isArray(r?.requests)) setRequests(r.requests);
-    })()
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setSessionsLoading(false); });
+      if (res.ok && Array.isArray(r?.requests)) setRequests(r.requests);
+    })().catch(() => {});
     return () => { cancelled = true; };
   }, []);
-
-  async function revokeSession(id: string) {
-    setBusy(true);
-    try {
-      const res = await fetch("/api/account/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: id }) });
-      const d = await res.json().catch(() => null);
-      setMsg(res.ok ? t("revoked") : (d?.error || t("revokeFailed")));
-      if (res.ok) setSessions((p) => p.filter((x) => x.id !== id));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function requestExport() {
     setBusy(true); setMsg(null);
@@ -125,13 +96,22 @@ export function AccountSettingsClient({ email, profileHandle }: { email: string 
   }
 
   async function deleteAccount() {
-    if (!window.confirm(tDanger("confirmBody"))) return;
     setBusy(true); setMsg(null);
     try {
-      const res = await fetch("/api/account/delete", { method: "POST" });
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
       if (res.ok) { window.location.href = "/"; return; }
       const data = await res.json().catch(() => null);
-      setMsg(data?.error || t("deleteFailed"));
+      setMsg(
+        data?.error === "currentPasswordIncorrect"
+          ? tDanger("incorrectPassword")
+          : data?.error === "rateLimited"
+            ? tDanger("rateLimited")
+            : tDanger("deleteFailed"),
+      );
     } finally {
       setBusy(false);
     }
@@ -213,26 +193,7 @@ export function AccountSettingsClient({ email, profileHandle }: { email: string 
           <CardTitle>{t("sessionsTitle")}</CardTitle>
           <CardDescription>{t("sessionsDesc")}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {sessionsLoading ? <p className="text-sm text-muted-foreground">{t("loadingSessions")}</p> : sessions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noSessions")}</p>
-          ) : (
-            <ul className="divide-y divide-outline">
-              {sessions.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <span className="truncate">{s.current ? t("currentDevice") : (s.user_agent || t("otherDevice"))}</span>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-xs text-muted-foreground">{s.last_sign_in_at ? new Date(s.last_sign_in_at).toLocaleString(locale === "vi" ? "vi-VN" : "en-US") : ""}</span>
-                    {!s.current ? (
-                      <button type="button" onClick={() => revokeSession(s.id)} disabled={busy} className="text-xs text-danger hover:underline">
-                        {t("revoke")}
-                      </button>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+        <CardContent>
           <Button type="button" variant="outline" onClick={logoutOthers} disabled={busy}>{t("logoutOthers")}</Button>
         </CardContent>
       </Card>
@@ -242,8 +203,18 @@ export function AccountSettingsClient({ email, profileHandle }: { email: string 
           <CardTitle className="text-danger">{tDanger("title")}</CardTitle>
           <CardDescription>{tDanger("description")}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button type="button" variant="destructive" onClick={deleteAccount} disabled={busy}>{tDanger("button")}</Button>
+        <CardContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="settings-delete-password">{tDanger("passwordLabel")}</Label>
+            <Input
+              id="settings-delete-password"
+              type="password"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+            />
+          </div>
+          <Button type="button" variant="destructive" onClick={deleteAccount} disabled={busy || !deletePassword}>{tDanger("button")}</Button>
         </CardContent>
       </Card>
     </div>

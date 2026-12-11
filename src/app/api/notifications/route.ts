@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function GET() {
   try {
@@ -21,11 +22,10 @@ export async function GET() {
       );
     }
 
-    const rl = await supabase.rpc("check_rate_limit", {
-      p_key: `notifications:${user.id}`,
-      p_limit: 60,
-      p_window_seconds: 3600,
-    });
+    const rl = await checkRateLimit(`notifications:${user.id}`, 60, 3600);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: "rateLimited" }, { status: 429 });
+    }
 
     const { data } = await supabase
       .from("notifications")

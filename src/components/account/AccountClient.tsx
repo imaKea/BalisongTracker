@@ -59,6 +59,7 @@ export function AccountClient({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
@@ -125,15 +126,31 @@ export function AccountClient({
 
   async function handleDeleteAccount() {
     setDeleting(true);
+    setErrorMsg(null);
     try {
-      const res = await fetch("/api/account/delete", { method: "POST" });
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
       if (res.ok) {
+        setDeletePassword("");
         router.refresh();
         router.push("/");
+        return;
       }
+      const data = await res.json().catch(() => null);
+      setErrorMsg(
+        data?.error === "currentPasswordIncorrect"
+          ? t("dangerZone.incorrectPassword")
+          : data?.error === "rateLimited"
+            ? t("dangerZone.rateLimited")
+            : t("dangerZone.deleteFailed"),
+      );
+    } catch {
+      setErrorMsg(t("dangerZone.deleteFailed"));
     } finally {
       setDeleting(false);
-      setDeleteOpen(false);
     }
   }
 
@@ -372,8 +389,20 @@ export function AccountClient({
             cancelLabel={tCommon("cancel")}
             destructive
             loading={deleting}
+            confirmDisabled={!deletePassword}
             onConfirm={handleDeleteAccount}
-          />
+          >
+            <div className="mt-4 space-y-2">
+              <Label htmlFor="delete-password">{t("dangerZone.passwordLabel")}</Label>
+              <Input
+                id="delete-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+              />
+            </div>
+          </ConfirmDialog>
         </div>
       ) : (
         <Card>

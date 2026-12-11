@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import { takedownSchema } from "@/lib/validations/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { sendTakedownEmail } from "@/lib/email/resend";
 import { sanitizeText } from "@/lib/utils";
 
 export async function POST(request: Request) {
   try {
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = getClientIp(request.headers);
     const limit = await checkRateLimit(`takedown_ip:${ip}`, 5, 3600);
     if (!limit.allowed) {
       return NextResponse.json({ error: "rateLimited" }, { status: 429 });

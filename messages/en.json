@@ -253,8 +253,8 @@
       "previewProfile": "Preview public profile",
       "copyLink": "Copy profile link",
       "linkCopied": "Profile link copied.",
-      "sessionsTitle": "Active sessions",
-      "sessionsDesc": "Devices currently signed in to your account.",
+      "sessionsTitle": "Other devices",
+      "sessionsDesc": "Sign out every other device signed in to your account. This device stays signed in.",
       "loadingSessions": "Loading sessions...",
       "noSessions": "No active sessions.",
       "currentDevice": "Current device",
@@ -296,10 +296,14 @@
     },
     "dangerZone": {
       "title": "Delete My Account",
-      "description": "Anonymizes your profile and signs you out. Marketplace reviews are preserved as 'deleted user'.",
+      "description": "This permanently deletes your login, profile, uploaded images, posts, comments, your listings, collection, progress and preferences. Reviews and reports tied to transactions with other members are kept but anonymized (your name is removed and shown as a deleted user), so other members keep their transaction history. This cannot be undone.",
       "button": "Delete Account",
       "confirmTitle": "Delete your account permanently?",
-      "confirmBody": "This action cannot be undone. Your display name and personal preferences will be removed."
+      "confirmBody": "Enter your password to confirm. Your account, images, posts, comments, listings, collection and preferences will be permanently deleted. Reviews/reports connected to other members are kept only in anonymized form. This cannot be undone.",
+      "passwordLabel": "Your current password",
+      "incorrectPassword": "That password is incorrect. Your account was not deleted.",
+      "deleteFailed": "Account deletion failed. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a while and try again."
     },
     "passwordForm": {
       "title": "Change password",

@@ -253,8 +253,8 @@
       "previewProfile": "Xem hồ sơ công khai",
       "copyLink": "Sao chép liên kết",
       "linkCopied": "Đã sao chép liên kết hồ sơ.",
-      "sessionsTitle": "Phiên đăng nhập",
-      "sessionsDesc": "Các thiết bị đang đăng nhập vào tài khoản của bạn.",
+      "sessionsTitle": "Thiết bị khác",
+      "sessionsDesc": "Đăng xuất mọi thiết bị khác đang đăng nhập vào tài khoản của bạn. Thiết bị này vẫn giữ nguyên đăng nhập.",
       "loadingSessions": "Đang tải phiên đăng nhập...",
       "noSessions": "Không có phiên nào.",
       "currentDevice": "Thiết bị hiện tại",
@@ -296,10 +296,14 @@
     },
     "dangerZone": {
       "title": "Xóa tài khoản",
-      "description": "Ẩn danh hồ sơ và đăng xuất. Các đánh giá giao dịch cũ được giữ lại dưới tên 'người dùng đã xóa'.",
+      "description": "Thao tác này xóa vĩnh viễn thông tin đăng nhập, hồ sơ, ảnh đã tải lên, bài viết, bình luận, tin đăng, bộ sưu tập, tiến độ học tập và tùy chọn của bạn. Các đánh giá và báo cáo gắn với giao dịch cùng thành viên khác được giữ lại nhưng ẩn danh (tên của bạn bị xóa và hiển thị là người dùng đã xóa), để lịch sử giao dịch của thành viên khác không bị ảnh hưởng. Hành động này không thể hoàn tác.",
       "button": "Xóa tài khoản",
-      "confirmTitle": "Xác nhận xóa vĩnh viễn tài khoản?",
-      "confirmBody": "Hành động này không thể hoàn tác. Tên hiển thị và tùy chọn cá nhân của bạn sẽ bị xóa."
+      "confirmTitle": "Xóa vĩnh viễn tài khoản?",
+      "confirmBody": "Nhập mật khẩu để xác nhận. Tài khoản, ảnh, bài viết, bình luận, tin đăng, bộ sưu tập và tùy chọn của bạn sẽ bị xóa vĩnh viễn. Đánh giá/báo cáo gắn với thành viên khác chỉ được giữ lại dưới dạng ẩn danh. Hành động này không thể hoàn tác.",
+      "passwordLabel": "Mật khẩu hiện tại",
+      "incorrectPassword": "Mật khẩu không đúng. Tài khoản của bạn chưa bị xóa.",
+      "deleteFailed": "Xóa tài khoản thất bại. Vui lòng thử lại.",
+      "rateLimited": "Quá nhiều lần thử. Vui lòng chờ một lát rồi thử lại."
     },
     "passwordForm": {
       "title": "Đổi mật khẩu",
