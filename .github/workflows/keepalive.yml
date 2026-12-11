@@ -1,0 +1,30 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Every 2 days at 06:00 UTC (Supabase Free pauses after 7 days of inactivity)
+    - cron: "0 6 */2 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "SITE_URL secret is not set. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          url="${SITE_URL%/}/api/health"
+          echo "GET $url"
+          body=$(curl -fsS --max-time 30 "$url")
+          echo "$body"
+          ok=$(printf '%s' "$body" | jq -r 'if .ok == true then "true" else "false" end')
+          if [ "$ok" != "true" ]; then
+            echo "Health check reported ok != true"
+            exit 1
+          fi
+          echo "Health check OK"
