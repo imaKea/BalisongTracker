@@ -57,7 +57,8 @@ Migrations (newest last; never edit a file that has already been applied — add
 `0022_notification_preferences`, `0023_appeals_fix`, `0024_account_requests`,
 `0025_balisong_ratings`, `0026_profile_social_cover`, `0027_trick_comments`,
 `0028_saved_resources`, `0029_search_history_privacy`, `0030_report_targets`,
-`0031_database_authorization_hardening`, `0032_atomic_rate_limit`, `0033_storage_upload_lockdown`.
+`0031_database_authorization_hardening`, `0032_atomic_rate_limit`, `0033_storage_upload_lockdown`,
+`0034_fix_guard_triggers_for_fk_actions`.
 
 Notes:
 - `0007_drop_otp_codes` removes the table left over from the old OTP auth; it must run
