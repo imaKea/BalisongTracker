@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] comments", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   const comments = (data ?? []).map((r) => ({
     ...r,
     profile: Array.isArray(r.profiles) ? r.profiles[0] ?? null : r.profiles,
@@ -49,7 +49,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .select("id, content, video_url, created_at, author_id, profiles!trick_comments_author_id_fkey(display_name, username, avatar_url)")
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] comments", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   const row: Record<string, unknown> = data ?? {};
   return NextResponse.json({ ok: true, comment: { ...row, profile: Array.isArray(row.profiles) ? row.profiles[0] ?? null : row.profiles } });
 }
@@ -70,7 +70,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     .eq("id", commentId)
     .eq("trick_id", trickId)
     .eq("author_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] comments", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }
 

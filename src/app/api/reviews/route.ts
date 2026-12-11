@@ -62,7 +62,15 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    return NextResponse.json({ error: "alreadyReviewed" }, { status: 409 });
+    // 409 only for a genuine duplicate (unique violation on
+    // listing+reviewer); anything else (e.g. an RLS rejection because the
+    // sale state changed mid-request) is a 403, and the detail stays
+    // server-side.
+    if (error.code === "23505") {
+      return NextResponse.json({ error: "alreadyReviewed" }, { status: 409 });
+    }
+    console.error("[REVIEWS] insert failed:", error.message, { code: error.code });
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
   return NextResponse.json({ ok: true });

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
       .select("following_id, created_at, profiles!follows_following_id_fkey(display_name, username, avatar_url)")
       .eq("follower_id", userId)
       .order("created_at", { ascending: false });
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] follows", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
     const following = (data ?? []).map((r) => ({
       id: r.following_id, created_at: r.created_at,
       profile: Array.isArray(r.profiles) ? r.profiles[0] ?? null : r.profiles,
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     .select("follower_id, created_at, profiles!follows_follower_id_fkey(display_name, username, avatar_url)")
     .eq("following_id", userId)
     .order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] follows", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   const followers = (data ?? []).map((r) => ({
     id: r.follower_id, created_at: r.created_at,
     profile: Array.isArray(r.profiles) ? r.profiles[0] ?? null : r.profiles,

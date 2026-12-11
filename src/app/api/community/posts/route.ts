@@ -6,13 +6,7 @@ import {
   updateCommunityPostSchema,
 } from "@/lib/validations/community";
 import type { SupabaseClient } from "@supabase/supabase-js";
-
-async function blockedIds(supabase: SupabaseClient, userId: string) {
-  const { data } = await supabase.from("blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${userId},blocked_id.eq.${userId}`);
-  const ids = new Set<string>();
-  for (const r of data ?? []) { ids.add(r.blocker_id === userId ? r.blocked_id : r.blocker_id); }
-  return [...ids];
-}
+import { blockedIds } from "@/lib/blocking";
 
 async function mutedIds(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
@@ -60,7 +54,7 @@ export async function GET(request: Request) {
       const { data, error, count } = await base()
         .eq("visibility", "public")
         .range(from, from + pageSize - 1);
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error) { console.error("[API] posts", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
       return NextResponse.json({ posts: data ?? [], total: count ?? 0, page, feedType });
     }
 
@@ -89,7 +83,7 @@ export async function GET(request: Request) {
     const { data, error, count } = await query.range(from, from + pageSize - 1);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -146,7 +140,7 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true, post: data });
@@ -175,7 +169,7 @@ export async function PATCH(request: Request) {
     if (body.visibility) patch.visibility = body.visibility;
     if (body.status) patch.status = body.status;
     const { error } = await supabase.from("community_posts").update(patch).eq("id", body.id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] posts", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "serverError" }, { status: 500 });
@@ -199,7 +193,7 @@ export async function DELETE(request: Request) {
     const admin = createAdminSupabaseClient();
     if (!admin) return NextResponse.json({ error: "serverError" }, { status: 500 });
     const { error } = await admin.from("community_posts").update({ deleted_at: new Date().toISOString(), status: "hidden" }).eq("id", id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] posts", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "serverError" }, { status: 500 });

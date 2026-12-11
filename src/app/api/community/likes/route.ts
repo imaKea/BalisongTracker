@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   const { error } = await supabase.from("post_likes").upsert({ user_id: user.id, post_id: postId }, { onConflict: "user_id,post_id" });
-  if (error) { console.error("[LIKES] POST error:", error.message); return NextResponse.json({ error: error.message }, { status: 400 }); }
+  if (error) { console.error("[LIKES] POST error:", error.message); return NextResponse.json({ error: "serverError" }, { status: 400 }); }
 
   if (!existing && post?.author_id && post.author_id !== user.id) {
     const { data: me } = await supabase.from("profiles").select("display_name, username").eq("id", user.id).maybeSingle();
@@ -74,7 +74,7 @@ export async function DELETE(request: NextRequest) {
   if (!postId) return NextResponse.json({ error: "postId required" }, { status: 400 });
 
   const { error } = await supabase.from("post_likes").delete().eq("user_id", user.id).eq("post_id", postId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) { console.error("[API] likes", error.message); return NextResponse.json({ error: "serverError" }, { status: 400 }); }
   return NextResponse.json({ ok: true });
 }
 

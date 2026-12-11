@@ -27,18 +27,45 @@ cp .env.example .env.local
 - `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ADMIN_CONTACT_EMAIL`: Only needed for the contact/takedown form (in local development without `RESEND_API_KEY`, messages log to the server console).
 
 ### 3. Run Database Migrations & Seed
-In your Supabase SQL Editor (or via Supabase CLI), run in order:
-1. `supabase/migrations/0001_initial_schema.sql`
-2. `supabase/migrations/0002_rls_and_triggers.sql`
-3. `supabase/migrations/0003_storage_buckets.sql`
-4. `supabase/migrations/0004_google_sheets_import.sql`
-5. `supabase/migrations/0005_profile_avatar_bbcode.sql`
-6. `supabase/migrations/0006_handle_pivot_split.sql`
-7. `supabase/migrations/0007_drop_otp_codes.sql` (only after deploying the password-only auth)
-8. `supabase/migrations/0008_marketplace_rls_hardening.sql` (tightens marketplace/review RLS)
-9. `supabase/seed.sql`
 
-Re-run `0005`/`0006` only once; they create policies/enums that are not all idempotent.
+With the Supabase CLI and a local stack (requires Docker):
+
+```bash
+npx supabase start
+npx supabase db reset   # applies every migration in supabase/migrations/ in order, then supabase/seed.sql
+```
+
+This is also how the integration tests in `src/lib/__tests__/integration/` run — point
+`LOCAL_SUPABASE_URL`, `LOCAL_SUPABASE_ANON_KEY` and `LOCAL_SUPABASE_SERVICE_ROLE_KEY`
+(at the values printed by `npx supabase status`) at the local stack, then `npm test`.
+Never point those variables at a production project.
+
+To apply the same migrations to a hosted project from your machine:
+
+```bash
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+Migrations (newest last; never edit a file that has already been applied — add a new one):
+`0001_initial_schema`, `0002_rls_and_triggers`, `0003_storage_buckets`,
+`0004_google_sheets_import`, `0005_profile_avatar_bbcode`, `0006_handle_pivot_split`,
+`0007_drop_otp_codes`, `0008_marketplace_rls_hardening`, `0009_multi_platform_video`,
+`0010_follow_relationships`, `0011_block_mute`, `0012_community_posts`, `0013_add_username`,
+`0014_add_mutes`, `0015_earned_badges`, `0016_comments`, `0017_rls_new_tables`, `0018_saved_posts`,
+`0019_profile_privacy_fields`, `0020_post_likes`, `0021_grants_new_tables`,
+`0022_notification_preferences`, `0023_appeals_fix`, `0024_account_requests`,
+`0025_balisong_ratings`, `0026_profile_social_cover`, `0027_trick_comments`,
+`0028_saved_resources`, `0029_search_history_privacy`, `0030_report_targets`,
+`0031_database_authorization_hardening`, `0032_atomic_rate_limit`, `0033_storage_upload_lockdown`.
+
+Notes:
+- `0007_drop_otp_codes` removes the table left over from the old OTP auth; it must run
+  after the password-only auth code is deployed.
+- RLS policies and triggers in `0031`–`0033` are part of the security model, not cleanup:
+  do not drop them when working on a feature. If a server route needs to write a
+  privileged column (sale state, moderation state, onboarding fields), authorize the
+  actor in the route and write through the service_role admin client.
 
 ### 4. Promote Your First Admin
 Sign in once on the site, then run `supabase/promote_admin.sql` in the Supabase SQL Editor (replacing `admin@example.com` with your account email).
@@ -64,6 +91,10 @@ npm run build
 
 Sign-in is email + password only — no OTP codes, no Google OAuth, no email verification step.
 - Registration creates the Supabase user and signs it in immediately, then sends the person to onboarding.
+- Registration answers `409 emailTaken` when the email already has an account. That is a
+  deliberate trade-off of the no-email-verification design: returning a fake success would
+  break the immediate sign-in/onboarding flow. If email verification is ever added, switch
+  registration to a neutral response and notify the existing address instead.
 - There is no self-service "forgot password" flow (it would need email). To reset a password, open **Supabase Dashboard → Authentication → Users**, find the account, and use *Reset password* / *Send magic link* manually. A member who still knows their password can change it from their account once a change-password form is added.
 - `supabase/migrations/0007_drop_otp_codes.sql` removes the now-unused `otp_codes` table; run it after deploying this version.
 

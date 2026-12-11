@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   const { error } = await supabase.from("helpful_votes").upsert({
     user_id: post.author_id, contribution_id: postId, voter_id: user.id,
   }, { onConflict: "voter_id,contribution_id" });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) { console.error("[API] helpful", error.message); return NextResponse.json({ error: "serverError" }, { status: 400 }); }
 
   await maybeAwardBadges(supabase, post.author_id);
 
@@ -93,6 +93,6 @@ export async function DELETE(request: Request) {
   if (!postId) return NextResponse.json({ error: "postId required" }, { status: 400 });
 
   const { error } = await supabase.from("helpful_votes").delete().eq("contribution_id", postId).eq("voter_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) { console.error("[API] helpful", error.message); return NextResponse.json({ error: "serverError" }, { status: 400 }); }
   return NextResponse.json({ ok: true });
 }

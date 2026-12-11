@@ -33,7 +33,7 @@ export async function POST() {
   const { error: upErr } = await admin.storage.from("account-exports").upload(path, JSON.stringify(payload, null, 2), {
     contentType: "application/json", upsert: false,
   });
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+  if (upErr) return NextResponse.json({ error: "failed" }, { status: 500 });
 
   const { data: signed } = await admin.storage.from("account-exports").createSignedUrl(path, EXPIRY_SECONDS);
   if (!signed) return NextResponse.json({ error: "failed" }, { status: 500 });

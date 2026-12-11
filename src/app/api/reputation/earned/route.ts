@@ -74,7 +74,7 @@ async function meetsCriteria(
       const { count } = await supabase
         .from("helpful_votes")
         .select("id", { count: "exact", head: true })
-        .eq("user_id", userId);
+        .eq("voter_id", userId);
       return (count ?? 0) >= 5;
     }
     case "conduct": {
@@ -118,7 +118,7 @@ export async function GET() {
       .eq("user_id", user.id);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     // Build badges map from criteria
@@ -197,7 +197,8 @@ export async function POST(request: Request) {
       .single();
 
     if (badgeError || !badge) {
-      return NextResponse.json({ error: badgeError?.message ?? "serverError" }, { status: 500 });
+      console.error("[REPUTATION] badge upsert failed:", badgeError?.message);
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     const { error } = await supabase
@@ -205,7 +206,7 @@ export async function POST(request: Request) {
       .upsert({ user_id: user.id, badge_id: badge.id }, { onConflict: "user_id,badge_id" });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true, badgeId: badge.id });

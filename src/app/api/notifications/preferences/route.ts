@@ -33,6 +33,6 @@ export async function PATCH(request: Request) {
     { user_id: user.id, ...patch, updated_at: new Date().toISOString() },
     { onConflict: "user_id" }
   );
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] preferences", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }

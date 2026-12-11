@@ -86,7 +86,7 @@ export async function PATCH(request: Request) {
       if (error) {
         console.error("[Notifications] Mark all read error:", error);
         return NextResponse.json(
-          { error: error.message },
+          { error: "serverError" },
           { status: 500 }
         );
       }
@@ -105,7 +105,7 @@ export async function PATCH(request: Request) {
       if (error) {
         console.error("[Notifications] Mark one read error:", error);
         return NextResponse.json(
-          { error: error.message },
+          { error: "serverError" },
           { status: 500 }
         );
       }
@@ -162,7 +162,7 @@ export async function DELETE(request: Request) {
     if (error) {
       console.error("[Notifications] Delete error:", error);
       return NextResponse.json(
-        { error: error.message },
+        { error: "serverError" },
         { status: 500 }
       );
     }

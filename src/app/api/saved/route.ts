@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       .order("created_at", { ascending: false })
       .limit(50);
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] saved", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
 
     type SavedPostRow = { created_at: string; post: (Record<string, unknown> & { id?: string }) | null };
     const savedPosts = ((data ?? []) as unknown as SavedPostRow[])
@@ -65,12 +65,12 @@ export async function POST(request: Request) {
     if (resourceType && resourceId) {
       if (!['trick','balisong'].includes(resourceType)) return NextResponse.json({ error: "invalidType" }, { status: 400 });
       const { error } = await supabase.from("saved_resources").upsert({ user_id: user.id, resource_type: resourceType, resource_id: resourceId }, { onConflict: "user_id,resource_type,resource_id" });
-      if (error) { console.error("[SAVED] resource POST error:", error.message); return NextResponse.json({ error: error.message }, { status: 500 }); }
+      if (error) { console.error("[SAVED] resource POST error:", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
       return NextResponse.json({ ok: true });
     }
     if (!postId) return NextResponse.json({ error: "missingPostId" }, { status: 400 });
     const { error } = await supabase.from("saved_posts").upsert({ user_id: user.id, post_id: postId }, { onConflict: "user_id,post_id" });
-    if (error) { console.error("[SAVED] POST error:", error.message); return NextResponse.json({ error: error.message }, { status: 500 }); }
+    if (error) { console.error("[SAVED] POST error:", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "serverError" }, { status: 500 });
@@ -90,12 +90,12 @@ export async function DELETE(request: Request) {
     const resourceId = searchParams.get("resourceId");
     if (resourceType && resourceId) {
       const { error } = await supabase.from("saved_resources").delete().eq("user_id", user.id).eq("resource_type", resourceType).eq("resource_id", resourceId);
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error) { console.error("[API] saved", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
       return NextResponse.json({ ok: true });
     }
     if (!postId) return NextResponse.json({ error: "missingPostId" }, { status: 400 });
     const { error } = await supabase.from("saved_posts").delete().eq("user_id", user.id).eq("post_id", postId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] saved", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "serverError" }, { status: 500 });

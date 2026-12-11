@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       .range(from, to);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     const rows = ((data || []) as unknown as MemberRow[]).filter((p) => p.id !== user?.id);

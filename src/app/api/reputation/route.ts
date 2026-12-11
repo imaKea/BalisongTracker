@@ -24,17 +24,20 @@ export async function GET() {
       .eq("user_id", user.id);
 
     if (badgesError) {
-      return NextResponse.json({ error: badgesError.message }, { status: 500 });
+      console.error("[REPUTATION] badges query failed:", badgesError.message);
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
-    // Helpful votes received on this user's posts.
+    // Helpful votes cast by this user (helpful_votes has voter_id, not
+    // user_id; RLS also only exposes the voter's own rows).
     const { count: helpfulCount, error: votesError } = await supabase
       .from("helpful_votes")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id);
+      .eq("voter_id", user.id);
 
     if (votesError) {
-      return NextResponse.json({ error: votesError.message }, { status: 500 });
+      console.error("[REPUTATION] votes query failed:", votesError.message);
+      return NextResponse.json({ error: "serverError" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -97,7 +100,7 @@ export async function POST(request: Request) {
         });
 
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+        return NextResponse.json({ error: "serverError" }, { status: 500 });
       }
 
       // Update contribution helpful count (best-effort)

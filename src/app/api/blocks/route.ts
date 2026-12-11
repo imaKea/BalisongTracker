@@ -9,7 +9,7 @@ export async function GET() {
     .select("blocked_id, created_at, profiles!blocks_blocked_id_fkey(display_name, username, avatar_url)")
     .eq("blocker_id", user.id)
     .order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] blocks", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   const blocked = (data ?? []).map((r) => ({
     id: r.blocked_id,
     created_at: r.created_at,

@@ -9,7 +9,7 @@ export async function GET() {
     .select("muted_id, created_at, profiles!mutes_muted_id_fkey(display_name, username, avatar_url)")
     .eq("muter_id", user.id)
     .order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] mutes", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   const muted = (data ?? []).map((r) => ({
     id: r.muted_id,
     created_at: r.created_at,

@@ -13,7 +13,7 @@ export async function GET() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(20);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] requests", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   return NextResponse.json({ requests: data ?? [] });
 }
 
@@ -34,6 +34,6 @@ export async function POST(request: Request) {
     .insert({ user_id: user.id, kind, status: "pending" })
     .select()
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] requests", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   return NextResponse.json({ ok: true, request: data });
 }

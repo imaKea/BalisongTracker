@@ -92,7 +92,7 @@ export async function GET(request: Request) {
       const { data, error, count } = await base()
         .order("created_at", { ascending: false })
         .range(from, from + pageSize - 1);
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error) { console.error("[API] discover", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
       return NextResponse.json({
         members: await annotate(supabase, user?.id, (data ?? []) as unknown as MemberRow[]),
         total: count ?? 0,
@@ -101,7 +101,7 @@ export async function GET(request: Request) {
     }
 
     const { data, error } = await base().order("created_at", { ascending: false }).limit(300);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { console.error("[API] discover", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
 
     const rows = (data ?? []) as unknown as MemberRow[];
     let ordered: MemberRow[];

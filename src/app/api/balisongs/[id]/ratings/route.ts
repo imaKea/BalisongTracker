@@ -40,6 +40,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .upsert({ balisong_id: id, user_id: user.id, rating, comment, updated_at: new Date().toISOString() }, { onConflict: "balisong_id,user_id" })
     .select()
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) { console.error("[API] ratings", error.message); return NextResponse.json({ error: "serverError" }, { status: 500 }); }
   return NextResponse.json({ ok: true, rating: data });
 }

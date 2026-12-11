@@ -59,7 +59,8 @@ export async function POST(request: Request) {
     .eq("id", user.id);
 
   if (updateError) {
-    return NextResponse.json({ error: updateError.message }, { status: 500 });
+    console.error("[AVATAR] profile update failed:", updateError.message);
+    return NextResponse.json({ error: "uploadFailed" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, avatarUrl: pub.publicUrl });
