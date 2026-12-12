@@ -8,7 +8,7 @@ export const createCommunityPostSchema = z.object({
   category: z.string().trim().min(1).max(60).optional(),
   visibility: visibilitySchema.optional(),
   status: z.enum(["published", "draft"]).optional(),
-  image_url: z.string().trim().max(2048).optional(),
+  image_url: z.string().trim().max(2048).nullish(),
 });
 export type CreateCommunityPostInput = z.infer<typeof createCommunityPostSchema>;
 
