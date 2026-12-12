@@ -5,6 +5,7 @@ import {
   Bricolage_Grotesque,
   JetBrains_Mono,
 } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -67,6 +68,7 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
         <Script id="theme-init" strategy="beforeInteractive">{`(function(){try{var t=localStorage.getItem("bt-theme");if(t==="light"){document.documentElement.classList.remove("dark")}else{document.documentElement.classList.add("dark")}}catch(e){}})();`}</Script>
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
